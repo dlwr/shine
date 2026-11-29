@@ -1,10 +1,10 @@
+import {queryCloudflareGraphql} from './common/cloudflare-graphql';
+
 const INCLUDED_ROWS_READ = 25_000_000_000;
 const INCLUDED_ROWS_WRITTEN = 50_000_000;
 const HOURLY_ROWS_READ_THRESHOLD = 100_000_000;
 const MONTHLY_WARNING_RATIO = 0.8;
 
-const GRAPHQL_ENDPOINT = 'https://api.cloudflare.com/client/v4/graphql';
-const GRAPHQL_TIMEOUT_MS = 30_000;
 const DAY_MS = 86_400_000;
 
 export const PRODUCTION_D1_DATABASE_ID = 'ef1ae873-1ab5-4b99-aa60-9673857c0974';
@@ -130,33 +130,6 @@ export function evaluateD1Usage(snapshot: D1UsageSnapshot): {
   return {alerts, summary};
 }
 
-async function queryGraphql<T extends {errors?: Array<{message: string}>}>(
-  credentials: CloudflareCredentials,
-  query: string,
-  fetchImpl: typeof fetch,
-): Promise<T> {
-  const response = await fetchImpl(GRAPHQL_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${credentials.token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({query}),
-    signal: AbortSignal.timeout(GRAPHQL_TIMEOUT_MS),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Cloudflare GraphQL failed: ${response.status}`);
-  }
-
-  const body = (await response.json()) as T;
-  if (body.errors?.length) {
-    throw new Error(body.errors.map(error => error.message).join('; '));
-  }
-
-  return body;
-}
-
 export async function fetchD1Usage(
   credentials: CloudflareCredentials,
   databaseId: string,
@@ -180,8 +153,8 @@ export async function fetchD1Usage(
   }
 }`;
 
-  const body = await queryGraphql<GraphqlResponse>(
-    credentials,
+  const body = await queryCloudflareGraphql<GraphqlResponse>(
+    credentials.token,
     query,
     fetchImpl,
   );
@@ -222,8 +195,8 @@ export async function fetchTopD1Queries(
   }
 }`;
 
-  const body = await queryGraphql<TopQueriesResponse>(
-    credentials,
+  const body = await queryCloudflareGraphql<TopQueriesResponse>(
+    credentials.token,
     query,
     fetchImpl,
   );

@@ -1,5 +1,5 @@
-const GRAPHQL_ENDPOINT = 'https://api.cloudflare.com/client/v4/graphql';
-const GRAPHQL_TIMEOUT_MS = 30_000;
+import {queryCloudflareGraphql} from './common/cloudflare-graphql';
+
 const HOUR_MS = 3_600_000;
 const TRAFFIC_ROW_LIMIT = 1000;
 
@@ -100,26 +100,11 @@ export async function fetchJapanPageTraffic(
   to: Date,
   fetchImpl: typeof fetch = fetch,
 ): Promise<PageTraffic[]> {
-  const response = await fetchImpl(GRAPHQL_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      authorization: `Bearer ${credentials.token}`,
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify({query: trafficQuery(credentials, from, to)}),
-    signal: AbortSignal.timeout(GRAPHQL_TIMEOUT_MS),
-  });
-
-  if (!response.ok) {
-    throw new Error(
-      `Cloudflare GraphQL が失敗しました: HTTP ${response.status}`,
-    );
-  }
-
-  const body = (await response.json()) as GraphqlResponse;
-  if (body.errors && body.errors.length > 0) {
-    throw new Error(body.errors.map(error => error.message).join('; '));
-  }
+  const body = await queryCloudflareGraphql<GraphqlResponse>(
+    credentials.token,
+    trafficQuery(credentials, from, to),
+    fetchImpl,
+  );
 
   const rows =
     body.data?.viewer?.accounts?.[0]?.rumPageloadEventsAdaptiveGroups;
