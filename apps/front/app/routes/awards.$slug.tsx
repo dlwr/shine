@@ -4,11 +4,12 @@ import {
   AvailabilitySummaryLine,
 } from '@/components/editorial/availability-summary-line';
 import {AwardBody} from '@/components/editorial/award-body';
+import {AwardServiceFilter} from '@/components/editorial/award-service-filter';
 import {FirstPickSection} from '@/components/editorial/first-pick-section';
 import {Masthead} from '@/components/editorial/masthead';
 import {SiteFooter} from '@/components/editorial/site-footer';
 import {DEFAULT_LOCALE, getLocaleFromRequest, type Locale} from '@/lib/locale';
-import {SITE_URL, buildSocialMeta} from '@/lib/meta';
+import {NOINDEX_FOLLOW, SITE_URL, buildSocialMeta} from '@/lib/meta';
 import {awardHeading} from '@/lib/awards';
 import {
   availabilityCheckedRange,
@@ -19,6 +20,10 @@ import {
   buildAwardItemList,
   type AwardPageData,
 } from '@/lib/award-page';
+import {
+  filterAwardByService,
+  findServiceFilter,
+} from '@/lib/award-service-filter';
 import {loadApiJson, tryApiJson} from '@/lib/api';
 import type {AwardsListData} from '@/lib/api-types';
 import {nextAwards, type NextAwards} from '@/lib/next-awards';
@@ -28,9 +33,10 @@ import {awardRegulars} from '@/lib/award-regulars';
 import {AwardRegularsSection} from '@/components/editorial/award-regulars-section';
 
 export function meta({loaderData}: Route.MetaArgs): Route.MetaDescriptors {
-  const {award, locale} = loaderData as {
+  const {award, locale, service} = loaderData as {
     award: AwardPageData;
     locale?: Locale;
+    service?: string;
   };
   const title = awardPageTitle(award);
 
@@ -46,13 +52,15 @@ export function meta({loaderData}: Route.MetaArgs): Route.MetaDescriptors {
       largeImage: true,
     }),
     {'script:ld+json': buildAwardItemList(award)},
+    ...(service ? [NOINDEX_FOLLOW] : []),
   ];
 }
 
 export async function loader({context, request, params}: Route.LoaderArgs) {
   const locale = getLocaleFromRequest(request);
 
-  const page = new URL(request.url).searchParams.get('page') ?? '1';
+  const {searchParams} = new URL(request.url);
+  const page = searchParams.get('page') ?? '1';
   const [award, list] = await Promise.all([
     loadApiJson<AwardPageData>(
       context,
@@ -65,14 +73,24 @@ export async function loader({context, request, params}: Route.LoaderArgs) {
     award,
     locale,
     nextAwards: nextAwards(params.slug, list?.awards ?? []),
+    service: findServiceFilter(searchParams.get('service'))?.slug,
   };
 }
 
 export default function AwardDetailPage({loaderData}: Route.ComponentProps) {
-  const {award, nextAwards: next} = loaderData as {
+  const {
+    award,
+    nextAwards: next,
+    service,
+  } = loaderData as {
     award: AwardPageData;
     nextAwards?: NextAwards;
+    service?: string;
   };
+  const shownAward =
+    service && award.grouping === 'year'
+      ? filterAwardByService(award, service)
+      : award;
   const locale = 'ja';
   const heading = awardHeading(award);
   const leadText = awardLeadText(award);
@@ -83,7 +101,7 @@ export default function AwardDetailPage({loaderData}: Route.ComponentProps) {
       ? personPick
         ? [personPick]
         : []
-      : awardFirstPicks(award);
+      : awardFirstPicks(shownAward as typeof award);
 
   return (
     <div className="min-h-screen bg-paper text-ink">
@@ -130,7 +148,17 @@ export default function AwardDetailPage({loaderData}: Route.ComponentProps) {
           <AwardRegularsSection regulars={awardRegulars(award)} />
         )}
 
-        <AwardBody award={award} />
+        {award.grouping === 'year' && (
+          <AwardServiceFilter award={award} selected={service} />
+        )}
+
+        {service && shownAward.years.length === 0 ? (
+          <p className="font-label text-xs text-ink-muted py-2">
+            この配信サービスで観られる受賞作はありません。
+          </p>
+        ) : (
+          <AwardBody award={shownAward} />
+        )}
 
         {next && <NextAwardsSection next={next} />}
 

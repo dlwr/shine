@@ -972,3 +972,146 @@ describe('Person award page', () => {
     ).toBeInTheDocument();
   });
 });
+
+const renderPage = (award: unknown, service?: string) =>
+  render(
+    <AwardDetailPage
+      {...createComponentProperties(
+        cast<LoaderData>({award, locale: 'ja', service}),
+      )}
+    />,
+  );
+
+describe('賞ページの配信サービスの絞り込み', () => {
+  const hulu = {
+    availabilityStatus: 'watchable',
+    availability: [
+      {source: 'tmdb', detail: 'Hulu(見放題)', checkedAt: 1_764_000_000},
+    ],
+  };
+  const twoServices = {
+    ...mockAwardDetail,
+    years: [
+      {
+        ...mockAwardDetail.years[0],
+        movies: [{...mockAwardDetail.years[0].movies[0], ...netflix}],
+      },
+      {
+        ...mockAwardDetail.years[1],
+        movies: [{...mockAwardDetail.years[1].movies[0], ...hulu}],
+      },
+    ],
+  };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it('loader は知っている配信サービスの指定を通す', async () => {
+    vi.mocked(fetch).mockImplementation(
+      async () =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => mockAwardDetail,
+        }) as Response,
+    );
+
+    const result = await loader(
+      createLoaderArguments(
+        createMockContext(),
+        new Request('http://localhost:3000/awards/palme-dor?service=netflix'),
+        {slug: 'palme-dor'},
+      ),
+    );
+
+    expect(result.service).toBe('netflix');
+  });
+
+  it('loader は知らない配信サービスの指定を捨てる', async () => {
+    vi.mocked(fetch).mockImplementation(
+      async () =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => mockAwardDetail,
+        }) as Response,
+    );
+
+    const result = await loader(
+      createLoaderArguments(
+        createMockContext(),
+        new Request('http://localhost:3000/awards/palme-dor?service=unknown'),
+        {slug: 'palme-dor'},
+      ),
+    );
+
+    expect(result.service).toBeUndefined();
+  });
+
+  it('配信サービスごとの絞り込みを本数つきで出す', () => {
+    renderPage(twoServices);
+
+    expect(screen.getByRole('link', {name: 'Netflix 1'})).toHaveAttribute(
+      'href',
+      '/awards/palme-dor?service=netflix',
+    );
+  });
+
+  it('絞り込むと選んだ配信サービスの受賞作だけを出す', () => {
+    renderPage(twoServices, 'netflix');
+
+    expect(screen.queryByText('逆転のトライアングル')).not.toBeInTheDocument();
+  });
+
+  it('絞り込み中は元のページへ戻るリンクを出す', () => {
+    renderPage(twoServices, 'netflix');
+
+    expect(screen.getByRole('link', {name: 'すべて'})).toHaveAttribute(
+      'href',
+      '/awards/palme-dor',
+    );
+  });
+
+  it('該当する受賞作が無ければその旨を出す', () => {
+    renderPage(twoServices, 'disney-plus');
+
+    expect(
+      screen.getByText('この配信サービスで観られる受賞作はありません。'),
+    ).toBeInTheDocument();
+  });
+
+  it('リスト型の賞には絞り込みを出さない', () => {
+    renderPage({...twoServices, grouping: 'list'});
+
+    expect(
+      screen.queryByRole('navigation', {name: '配信サービスで絞る'}),
+    ).not.toBeInTheDocument();
+  });
+
+  it('絞り込んだページは索引に入れない', () => {
+    const descriptors = meta(
+      cast<Route.MetaArgs>({
+        loaderData: {award: twoServices, locale: 'ja', service: 'netflix'},
+      }),
+    );
+
+    expect(descriptors).toContainEqual({
+      name: 'robots',
+      content: 'noindex, follow',
+    });
+  });
+
+  it('絞り込んでいないページは索引に入れる', () => {
+    const descriptors = meta(
+      cast<Route.MetaArgs>({
+        loaderData: {award: twoServices, locale: 'ja'},
+      }),
+    );
+
+    expect(descriptors).not.toContainEqual({
+      name: 'robots',
+      content: 'noindex, follow',
+    });
+  });
+});
