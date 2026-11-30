@@ -1523,10 +1523,53 @@ describe('AwardsService 日本で観られるか', () => {
       ]);
     });
 
-    it('受賞作の行には視聴手段の一覧は付けない', async () => {
+    it('受賞作の行に観られる視聴手段を付ける', async () => {
       const result = await service.getAwardBySlug('palme-dor');
 
-      expect(result?.years[1].movies[0].availability).toBeUndefined();
+      expect(result?.years[1].movies[0].availability).toEqual([
+        {source: 'unext', detail: undefined, checkedAt: 1_700_000_000},
+      ]);
+    });
+
+    it('観られない受賞作の行には視聴手段を付けない', async () => {
+      const result = await service.getAwardBySlug('palme-dor');
+
+      expect(result?.years[2].movies[0].availability).toBeUndefined();
+    });
+
+    it('受賞作の行に TMDb の最新の確認日を付ける', async () => {
+      await database.insert(movieAvailabilityChecks).values([
+        {
+          movieUid: 'movie-watchable',
+          source: 'tmdb',
+          status: 'ng',
+          checkedAt: 1_700_000_300,
+        },
+        {
+          movieUid: 'movie-watchable',
+          source: 'tmdb',
+          status: 'ng',
+          checkedAt: 1_700_000_500,
+        },
+        {
+          movieUid: 'movie-watchable',
+          source: 'unext',
+          status: 'ok',
+          checkedAt: 1_700_000_900,
+        },
+      ]);
+
+      const result = await service.getAwardBySlug('palme-dor');
+
+      expect(result?.years[1].movies[0].availabilityCheckedAt).toBe(
+        1_700_000_500,
+      );
+    });
+
+    it('TMDb の確認が error だけの受賞作には確認日を付けない', async () => {
+      const result = await service.getAwardBySlug('palme-dor');
+
+      expect(result?.years[2].movies[0].availabilityCheckedAt).toBeUndefined();
     });
   });
 

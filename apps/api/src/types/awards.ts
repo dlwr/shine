@@ -14,8 +14,10 @@ export type AwardMovieEntry = {
   /** ランキング形式の賞で「N位」が入る */
   specialMention?: string;
   availabilityStatus: JapanAvailabilityStatus;
-  /** 年別ページでのみ返る。観られると判定された視聴手段 */
+  /** 観られると判定された視聴手段 */
   availability?: WatchableAvailability[];
+  /** TMDb の配信情報を最後に確認できた時刻（epoch 秒）。確認できていなければ無い */
+  availabilityCheckedAt?: number;
 };
 
 export type AwardYearGroup = {
