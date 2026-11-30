@@ -1,3 +1,5 @@
+import {parseTmdbOfferings} from '@/lib/tmdb-offerings';
+
 export type AvailabilityInfo = {
   source: string;
   detail?: string;
@@ -52,34 +54,6 @@ function watchHref(target: WatchTarget, service?: string): string | undefined {
   }
 
   return `https://www.justwatch.com/jp/検索?q=${encodeURIComponent(target.movieTitle)}`;
-}
-
-const AD_TIER_SUFFIX = / (?:Standard )?with Ads$/;
-
-const SERVICE_ALIASES: Record<string, string> = {
-  'HBO Max on U-Next': 'U-NEXT',
-};
-
-function serviceName(name: string): string {
-  const service = name.replace(AD_TIER_SUFFIX, '');
-  return SERVICE_ALIASES[service] ?? service;
-}
-
-// tmdbソースのdetail形式: "U-NEXT(見放題), Amazon Video(レンタル), ..."
-function parseTmdbOfferings(detail: string): Array<{
-  service: string;
-  kind: string;
-}> {
-  return detail
-    .split(', ')
-    .map(entry =>
-      /^(?<service>.+)\((?<kind>見放題|レンタル|購入)\)$/.exec(entry),
-    )
-    .filter(match => match !== null)
-    .map(match => ({
-      service: serviceName(match.groups!.service),
-      kind: match.groups!.kind,
-    }));
 }
 
 export function buildBadges(
