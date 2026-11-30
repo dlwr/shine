@@ -1,4 +1,5 @@
 import type {getDatabase} from '@shine/database';
+import {SEEDED_CHECKED_AT} from '../../api/src/__tests__/public-data-seed';
 import {movieAvailabilityChecks} from '@shine/database/schema/movie-availability-checks';
 import {movieCredits} from '@shine/database/schema/movie-credits';
 import {movies} from '@shine/database/schema/movies';
@@ -84,9 +85,12 @@ export async function seedLayoutStressData(database: Database) {
       isWinner: 1,
     },
   ]);
-  await database.insert(movieAvailabilityChecks).values([
-    {movieUid: longTitleMovieUid, source: 'unext', status: 'ng'},
-    {movieUid: longTitleMovieUid, source: 'tmdb', status: 'ng'},
-    {movieUid: longTitleMovieUid, source: 'discas', status: 'ng'},
-  ]);
+  await database.insert(movieAvailabilityChecks).values(
+    (['unext', 'tmdb', 'discas'] as const).map(source => ({
+      movieUid: longTitleMovieUid,
+      source,
+      status: 'ng' as const,
+      checkedAt: SEEDED_CHECKED_AT,
+    })),
+  );
 }

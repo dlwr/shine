@@ -8,6 +8,7 @@
     "data.availabilitySummary.watchable",
     "data.ceremonyNumber",
     "data.description",
+    "data.movies[].availabilityCheckedAt",
     "data.movies[].availabilityStatus",
     "data.movies[].availability[].checkedAt",
     "data.movies[].availability[].detail",
