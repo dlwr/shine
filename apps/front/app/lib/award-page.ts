@@ -18,6 +18,10 @@ import type {
 
 const STRUCTURED_DATA_ITEM_LIMIT = 100;
 
+export function isYearPageWorthIndexing(filmCount: number): boolean {
+  return filmCount >= 3;
+}
+
 function yearRange(award: AwardPageData): {first?: number; last?: number} {
   return {first: award.years.at(-1)?.year, last: award.years[0]?.year};
 }

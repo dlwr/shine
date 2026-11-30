@@ -69,6 +69,24 @@ const renderPage = (award: unknown) =>
     />,
   );
 
+const robotsOf = (movieCount: number) =>
+  (
+    meta(
+      cast<Route.MetaArgs>({
+        loaderData: {
+          award: {
+            ...mockAwardYear,
+            movies: Array.from({length: movieCount}, (_, index) => ({
+              ...mockAwardYear.movies[1],
+              uid: `movie-${index}`,
+            })),
+          },
+          locale: 'ja',
+        },
+      }),
+    ) as Array<{name?: string; content?: string}>
+  ).find(entry => entry.name === 'robots')?.content;
+
 describe('Award year page', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -232,6 +250,14 @@ describe('Award year page', () => {
         entry => 'name' in entry && entry.name === 'description',
       ) as {content: string} | undefined;
       expect(description?.content).toContain('落下の解剖学');
+    });
+
+    it('出品作が 2 本以下の回は noindex にする', () => {
+      expect(robotsOf(2)).toBe('noindex, follow');
+    });
+
+    it('出品作が 3 本以上の回は index させる', () => {
+      expect(robotsOf(3)).toBeUndefined();
     });
   });
 
