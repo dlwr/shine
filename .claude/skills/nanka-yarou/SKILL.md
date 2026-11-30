@@ -53,6 +53,13 @@ description: 「なんかやろう」「なんかやろうぜ」「何かやろ�
 オーナーは候補をほぼ毎回「全部」選んでいる。だから自走では、選ぶ判断を待たずに次の範囲で最後まで進める。
 
 - 手順 1〜3 はそのまま（log.md を読む・survey・CI が赤なら最優先）
+- 候補に入る前に、開いている Dependabot の PR（`gh api 'repos/dlwr/shine/pulls?state=open'` の `user.login` が `dependabot[bot]`）を片付ける。npm は 5 本・Actions は 3 本で上限に達すると新しい PR が来なくなる。候補の 2 本の枠には数えない
+  - CI が緑なら 1 本ずつ squash でマージする。lockfile が衝突した残りは Dependabot が自分で rebase するので、緑に戻るのを待ってから次をマージする（待てないときは PR に `@dependabot rebase` とコメント）
+  - major はリリースノートの破壊的変更を読み、コードに当たるものがあれば直してからマージする
+  - 赤なら原因を直す。直しは Dependabot のブランチに積まず、main から切ったブランチで同じ更新と直しを 1 PR にし、元の PR は閉じる。`@cloudflare/vite-plugin` は新しい wrangler を peer に要るので、片方だけの PR が落ちたら両方を 1 PR で上げる
+  - wrangler・`@cloudflare/vite-plugin` をマージしたら、本番の front に service binding が残っているかを `cd apps/front && npx wrangler versions view <最新の ID> --name shine-front` の `env.API (shine-api)` で確かめる（消えても `apiFetch` が公開 URL に黙って逃げるので、ページは 200 のまま）
+  - TypeScript の major と `@cloudflare/workers-types` は `dependabot.yml` で止めてある。ignore を外さない
+  - 2 回直しても緑にならないものは開いたまま残し、報告に書く
 - 候補を出したうえで、次を満たすものを 1 候補 1 PR で実装する。本数の上限は置かない。CI が緑なら自分でマージし、本番で確かめる
   - 取り下げ（30 日訪問 0 で、足してから 30 日以上たったページ・節。古い URL は `routes/retired.tsx` で転送する）
   - 既存のページの中の節・導線・見た目の改善
