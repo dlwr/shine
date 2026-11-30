@@ -19,7 +19,7 @@ SHINE の価値は 3 つ。(1) 観たいときに観る映画が自動で決ま�
 - **保守**: 賞シーズンの速報と誤紐付けの修正。新しい賞は足さない
 - **保留**: オープンデータ公開・技術記事（MCP の公開についての記事 1 本だけは書く。2026-11-19 に解除）、視聴可否の全件バックフィル（選出作は cron が再抽選済み）、`/watched` の称号・ベストテン全体、月ごとの専用ページ
 - **やらない**: インデックス促進・SEO の施策（2026-07〜08 に出し切った。2026-09-04 からの Google の落ち込みは量産した薄いページへのサイト単位の品質評価で、技術面の直しでは戻らない）、`/search` の robots の Disallow を外す、サービス名のリブランド（#420 で見送り）、邦題・ポスターの補完（天井）、TMDb への邦題・あらすじの一括投稿、TMDb キャストの上限（上位 10 名）を上げる、admin 認証の httpOnly Cookie 化、availability-check の定刻実行
-- **索引の線**: 映画は「日本語あらすじがある、またはノミネート 2 件以上」、人物は「個人賞のノミネートがある」だけを索引に入れ、それ以外は `noindex, follow` で sitemap から外す。線は API（`movies-service.ts`・`people-ranking.ts`）と front（`movie-detail-meta.ts`・`people.$id.tsx`）の 2 か所ずつにあるので、変えるときは両方
+- **索引の線**: 映画は「受賞が 1 件以上ある」（2026-11-30 に本人の判断で絞った。Bing でも映画ページへの検索流入は週 1 訪問で、索引に置く意味が薄かった。約 5,800 → 3,200 本）、人物は「個人賞のノミネートがある」だけを索引に入れ、それ以外は `noindex, follow` で sitemap から外す。映画の線は API の `movies-service.ts` の `worthIndexing` だけにあり、front の `movie-detail-meta.ts` は応答の `worthIndexing` を読む。人物の線は API（`people-ranking.ts`）と front（`people.$id.tsx`）の 2 か所にあるので、変えるときは両方
 - **入口を数えるとき**: RUM（Web Analytics）は国=Japan・bot 除外で、`refererHost`・`userAgentOS`・`date` で割る。`/admin` を開いている端末のセッションは本人なので除く。7 日より前の窓は 10 単位のサンプル推定に落ちる（値が全部 10 の倍数ならサンプル）ので、窓は取得時刻から 7 日以内にして `date` で割って足す
 
 ## Agent Ready と MCP（2026-11-19 に本人と合意）
