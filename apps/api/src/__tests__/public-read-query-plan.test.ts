@@ -1,10 +1,11 @@
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import type {Environment} from '@shine/database';
+import {getDatabase, type Environment} from '@shine/database';
 import {createD1TestDatabase} from '@shine/database/testing';
 import {afterAll, beforeAll, beforeEach, describe, expect, it} from 'vitest';
 import {mcpRoutes} from '../routes/mcp';
 import {moviesRoutes} from '../routes/movies';
+import {refreshStaleTmdbChecks} from '../services/award-availability-refresh';
 import {AwardsService} from '../services/awards-service';
 import {ConnectService} from '../services/connect-service';
 import {ShiritoriService} from '../services/shiritori-service';
@@ -277,6 +278,16 @@ const exercises: Exercise[] = [
         2000,
         [1999, 2000, 2001],
       ),
+    indexOnly: true,
+  },
+  {
+    name: '賞ページの視聴可否の取り直し',
+    run: async environment =>
+      refreshStaleTmdbChecks(getDatabase(environment), ['movie-beauty'], {
+        apiKey: 'key',
+        nowEpoch: 1_800_000_000,
+        fetchImpl: async () => new Response('', {status: 500}),
+      }),
     indexOnly: true,
   },
   {

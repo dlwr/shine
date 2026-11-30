@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {getDatabase, type Environment} from '@shine/database';
+import {eq, getDatabase, type Environment} from '@shine/database';
 import {awardCategories} from '@shine/database/schema/award-categories';
 import {awardCeremonies} from '@shine/database/schema/award-ceremonies';
 import {awardOrganizations} from '@shine/database/schema/award-organizations';
@@ -11,7 +11,7 @@ import {movies} from '@shine/database/schema/movies';
 import {nominations} from '@shine/database/schema/nominations';
 import {translations} from '@shine/database/schema/translations';
 import {migrate} from '@shine/database/testing';
-import {beforeEach, describe, expect, it, vi} from 'vitest';
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
 import {awardsRoutes} from '../routes/awards';
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -251,5 +251,107 @@ describe('edge TTL of KV reads', () => {
       'awards:list:v20',
       expect.objectContaining({type: 'json', cacheTtl: 600}),
     );
+  });
+});
+
+describe('GET /awards/:slug の視聴可否の取り直し', () => {
+  const DAY = 24 * 60 * 60;
+  let environment: Environment;
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  async function insertTmdbCheck(daysAgo: number) {
+    await getDatabase(environment)
+      .insert(movieAvailabilityChecks)
+      .values({
+        movieUid: 'movie-a',
+        source: 'tmdb',
+        status: 'ng',
+        checkedAt: Math.floor(Date.now() / 1000) - daysAgo * DAY,
+      });
+  }
+
+  async function tmdbChecks() {
+    return getDatabase(environment)
+      .select({status: movieAvailabilityChecks.status})
+      .from(movieAvailabilityChecks)
+      .where(eq(movieAvailabilityChecks.movieUid, 'movie-a'));
+  }
+
+  beforeEach(async () => {
+    environment = {
+      ...(await createTestEnvironment()),
+      CACHE_KV: createStubKv(),
+      TMDB_API_KEY: 'key',
+    };
+    await getDatabase(environment)
+      .update(movies)
+      .set({tmdbId: 915_935})
+      .where(eq(movies.uid, 'movie-a'));
+    fetchMock = vi.fn(async () =>
+      Response.json({
+        results: {JP: {flatrate: [{provider_name: 'Netflix'}]}},
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('確認が 7 日より古い受賞作の確認を足す', async () => {
+    await insertTmdbCheck(8);
+
+    await awardsRoutes.request('/palme-dor', {}, environment);
+
+    const checks = await tmdbChecks();
+    expect(checks.map(check => check.status)).toEqual(['ng', 'ok']);
+  });
+
+  it('確認を足したら賞ページのキャッシュを消す', async () => {
+    await insertTmdbCheck(8);
+
+    await awardsRoutes.request('/palme-dor', {}, environment);
+
+    expect(
+      await environment.CACHE_KV!.get('awards:palme-dor:v10'),
+    ).toBeUndefined();
+  });
+
+  it('確認が 7 日以内なら TMDb に聞かない', async () => {
+    await insertTmdbCheck(6);
+
+    await awardsRoutes.request('/palme-dor', {}, environment);
+
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('確認が 7 日以内ならキャッシュを残す', async () => {
+    await insertTmdbCheck(6);
+
+    await awardsRoutes.request('/palme-dor', {}, environment);
+
+    expect(
+      await environment.CACHE_KV!.get('awards:palme-dor:v10'),
+    ).toBeDefined();
+  });
+
+  it('TMDb が失敗しても、同じ賞では 10 分のあいだ聞き直さない', async () => {
+    fetchMock.mockImplementation(async () => new Response('', {status: 500}));
+    await insertTmdbCheck(8);
+
+    await awardsRoutes.request('/palme-dor', {}, environment);
+    await awardsRoutes.request('/palme-dor', {}, environment);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('TMDb の鍵が無ければ確認を足さない', async () => {
+    environment.TMDB_API_KEY = undefined;
+    await insertTmdbCheck(8);
+
+    await awardsRoutes.request('/palme-dor', {}, environment);
+
+    expect(await tmdbChecks()).toHaveLength(1);
   });
 });

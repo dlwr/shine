@@ -1,4 +1,4 @@
-import type {Environment} from '@shine/database';
+import {getDatabase, type Environment} from '@shine/database';
 import {type Context, Hono} from 'hono';
 import type {
   AwardDetail,
@@ -8,6 +8,10 @@ import type {
 } from '../types/awards';
 import type {AwardsListResponse} from '../types/responses';
 import {AwardsService, PersonAwardsService} from '../services';
+import {
+  refreshStaleTmdbChecks,
+  staleAvailabilityCandidates,
+} from '../services/award-availability-refresh';
 import {paginateAwardDetail} from '../services/award-page-ordering';
 import {
   createCachedResponse,
@@ -15,6 +19,7 @@ import {
   EdgeCache,
   IMPORTED_DATA_EDGE_TTL,
   shouldCheckETag,
+  writeCacheAfterResponse,
 } from '../utils/cache';
 import {readThroughCache} from '../utils/read-through-cache';
 
@@ -51,19 +56,61 @@ awardsRoutes.get('/', async c => {
   });
 });
 
+const awardDetailKey = (slug: string) => `awards:${slug}:v10`;
+
+const REFRESH_ATTEMPT_INTERVAL = 600;
+
 function readAwardDetail(
   c: AwardsContext,
   cache: EdgeCache,
   slug: string,
 ): ReturnType<typeof readThroughCache<AwardDetail | PersonAwardDetail>> {
   return readThroughCache<AwardDetail | PersonAwardDetail>(c, cache, {
-    key: `awards:${slug}:v10`,
+    key: awardDetailKey(slug),
     ttl: AWARDS_CACHE_TTL,
     edgeTtl: IMPORTED_DATA_EDGE_TTL,
     load: async () =>
       (await new AwardsService(c.env).getAwardBySlug(slug)) ??
       (await new PersonAwardsService(c.env).getPersonAwardBySlug(slug)),
   });
+}
+
+async function refreshStaleAvailability(
+  c: AwardsContext,
+  cache: EdgeCache,
+  award: AwardDetail,
+): Promise<void> {
+  const apiKey = c.env.TMDB_API_KEY;
+  const nowEpoch = Math.floor(Date.now() / 1000);
+  const candidates = apiKey ? staleAvailabilityCandidates(award, nowEpoch) : [];
+  if (!apiKey || candidates.length === 0) {
+    return;
+  }
+
+  // TMDb が失敗している間も、開かれるたびに外へ聞きに行かないようにする
+  const attemptKey = `awards:${award.slug}:availability-refresh`;
+  const refresh = async () => {
+    try {
+      if (await cache.get(attemptKey)) {
+        return;
+      }
+
+      await cache.set(attemptKey, true, REFRESH_ATTEMPT_INTERVAL);
+      const {refreshed, alreadyFresh} = await refreshStaleTmdbChecks(
+        getDatabase(c.env),
+        candidates,
+        {apiKey, nowEpoch},
+      );
+      // alreadyFresh は KV の応答が D1 より古いということなので、足していなくても作り直させる
+      if (refreshed + alreadyFresh > 0) {
+        await cache.delete(awardDetailKey(award.slug));
+      }
+    } catch (error) {
+      console.error('Error refreshing award availability:', error);
+    }
+  };
+
+  await writeCacheAfterResponse(c, refresh());
 }
 
 awardsRoutes.get('/:slug', async c => {
@@ -87,6 +134,10 @@ awardsRoutes.get('/:slug', async c => {
     full.grouping === 'person' ? full : paginateAwardDetail(full, page);
   if (!award) {
     return c.json({error: 'Award not found'}, 404);
+  }
+
+  if (full.grouping !== 'person') {
+    await refreshStaleAvailability(c, cache, full);
   }
 
   const etag = createETag(award);
