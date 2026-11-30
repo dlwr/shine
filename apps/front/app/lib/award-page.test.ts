@@ -308,6 +308,105 @@ describe('awardStreamingText', () => {
   });
 });
 
+const personAwardWithMovies = (
+  winnerMovie: Partial<
+    PersonAwardDetailData['years'][number]['nominees'][number]['movies'][number]
+  >,
+  loserMovie: typeof winnerMovie = {},
+): PersonAwardDetailData => ({
+  ...personAward,
+  years: [
+    {
+      year: 1991,
+      nominees: [
+        {
+          ...personAward.years[0].nominees[0],
+          movies: [{uid: 'm-winner', title: '受賞', ...winnerMovie}],
+        },
+        {
+          ...personAward.years[0].nominees[1],
+          movies: [{uid: 'm-loser', title: '候補', ...loserMovie}],
+        },
+      ],
+    },
+  ],
+});
+
+describe('個人賞の awardStreamingText', () => {
+  it('受賞者の対象作のうち配信で観られる本数を出す', () => {
+    const award = personAwardWithMovies({
+      availability: [offering('tmdb')],
+      availabilityCheckedAt: 1,
+    });
+
+    expect(awardStreamingText(award)).toBe(
+      '受賞の対象作1本のうち、いま日本で配信されているのは1本。',
+    );
+  });
+
+  it('受賞していない候補の対象作は数えない', () => {
+    const award = personAwardWithMovies(
+      {availabilityCheckedAt: 1},
+      {availability: [offering('tmdb')], availabilityCheckedAt: 1},
+    );
+
+    expect(awardStreamingText(award)).toBe(
+      '受賞の対象作1本のうち、いま日本で配信されているのは0本。',
+    );
+  });
+
+  it('同じ対象作で 2 人が受賞していても 1 本と数える', () => {
+    const [winner, loser] = personAward.years[0].nominees;
+    const shared = {
+      uid: 'm-shared',
+      title: '共同',
+      availability: [offering('tmdb')],
+      availabilityCheckedAt: 1,
+    };
+    const award: PersonAwardDetailData = {
+      ...personAward,
+      years: [
+        {
+          year: 1991,
+          nominees: [
+            {...winner, movies: [shared]},
+            {...loser, isWinner: true, movies: [shared]},
+          ],
+        },
+      ],
+    };
+
+    expect(awardStreamingText(award)).toBe(
+      '受賞の対象作1本のうち、いま日本で配信されているのは1本。',
+    );
+  });
+
+  it('導入文の末尾に付ける', () => {
+    const award = personAwardWithMovies({
+      availability: [offering('tmdb')],
+      availabilityCheckedAt: 1,
+    });
+
+    expect(awardLeadText(award)).toMatch(
+      /収録。受賞の対象作1本のうち、いま日本で配信されているのは1本。$/,
+    );
+  });
+});
+
+describe('個人賞の availabilityCheckedRange', () => {
+  it('受賞者の対象作の確認日から返す', () => {
+    const award = personAwardWithMovies(
+      {availabilityCheckedAt: 1_700_000_500},
+      {availabilityCheckedAt: 1_700_000_100},
+    );
+
+    expect(availabilityCheckedRange(award)).toEqual({
+      oldest: 1_700_000_500,
+      newest: 1_700_000_500,
+    });
+  });
+});
+
 describe('availabilityCheckedRange', () => {
   it('確認日の一番古いものと新しいものを返す', () => {
     const award = checkedAward(

@@ -818,6 +818,39 @@ describe('Person award page', () => {
     );
   });
 
+  it('受賞者の対象作の配信状況の確認日を出す', () => {
+    const [latest, ...rest] = mockPersonAward.years;
+    const [winner, ...others] = latest.nominees;
+    const award = {
+      ...mockPersonAward,
+      years: [
+        {
+          ...latest,
+          nominees: [
+            {
+              ...winner,
+              movies: [
+                {...winner.movies[0], availabilityCheckedAt: 1_764_000_000},
+              ],
+            },
+            ...others,
+          ],
+        },
+        ...rest,
+      ],
+    };
+
+    render(
+      <AwardDetailPage
+        {...createComponentProperties(cast<LoaderData>({award, locale: 'ja'}))}
+      />,
+    );
+
+    expect(
+      screen.getByText('配信状況の確認 2025-11-25・配信情報の提供 JustWatch'),
+    ).toBeInTheDocument();
+  });
+
   it('受賞者を人物ページへリンクする', () => {
     renderPersonAward();
 
