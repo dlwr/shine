@@ -336,6 +336,16 @@ describe('GET /awards/:slug の視聴可否の取り直し', () => {
     ).toBeDefined();
   });
 
+  it('TMDb が失敗しても、同じ賞では 10 分のあいだ聞き直さない', async () => {
+    fetchMock.mockImplementation(async () => new Response('', {status: 500}));
+    await insertTmdbCheck(8);
+
+    await awardsRoutes.request('/palme-dor', {}, environment);
+    await awardsRoutes.request('/palme-dor', {}, environment);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('TMDb の鍵が無ければ確認を足さない', async () => {
     environment.TMDB_API_KEY = undefined;
     await insertTmdbCheck(8);

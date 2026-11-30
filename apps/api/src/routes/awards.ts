@@ -58,6 +58,8 @@ awardsRoutes.get('/', async c => {
 
 const awardDetailKey = (slug: string) => `awards:${slug}:v10`;
 
+const REFRESH_ATTEMPT_INTERVAL = 600;
+
 function readAwardDetail(
   c: AwardsContext,
   cache: EdgeCache,
@@ -85,8 +87,15 @@ async function refreshStaleAvailability(
     return;
   }
 
+  // TMDb が失敗している間も、開かれるたびに外へ聞きに行かないようにする
+  const attemptKey = `awards:${award.slug}:availability-refresh`;
   const refresh = async () => {
     try {
+      if (await cache.get(attemptKey)) {
+        return;
+      }
+
+      await cache.set(attemptKey, true, REFRESH_ATTEMPT_INTERVAL);
       const {refreshed, alreadyFresh} = await refreshStaleTmdbChecks(
         getDatabase(c.env),
         candidates,
