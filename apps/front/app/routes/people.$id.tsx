@@ -13,7 +13,12 @@ import {AvailabilityStatusMark} from '@/components/editorial/availability-status
 import {PosterFrame} from '@/components/editorial/poster-frame';
 import {SiteFooter} from '@/components/editorial/site-footer';
 import {DEFAULT_LOCALE, getLocaleFromRequest, type Locale} from '@/lib/locale';
-import {NOINDEX_FOLLOW, SITE_URL, buildSocialMeta} from '@/lib/meta';
+import {
+  GOOGLE_NOINDEX_FOLLOW,
+  NOINDEX_FOLLOW,
+  SITE_URL,
+  buildSocialMeta,
+} from '@/lib/meta';
 import {loadApiJson} from '@/lib/api';
 import type {PersonData} from '@/lib/api-types';
 import {personFirstPick} from '@/lib/first-pick';
@@ -204,7 +209,10 @@ export function meta({loaderData}: Route.MetaArgs): Route.MetaDescriptors {
     largeImage: true,
   });
 
-  return isWorthIndexing(person) ? social : [...social, NOINDEX_FOLLOW];
+  return [
+    ...social,
+    isWorthIndexing(person) ? GOOGLE_NOINDEX_FOLLOW : NOINDEX_FOLLOW,
+  ];
 }
 
 export async function loader({context, request, params}: Route.LoaderArgs) {
