@@ -175,6 +175,12 @@ export async function seedPublicData(database: Database): Promise<void> {
       status: 'ok' as const,
       detail: 'https://video.unext.jp/',
     })),
+    {
+      movieUid: 'movie-beauty',
+      source: 'tmdb',
+      status: 'ok',
+      detail: 'Netflix(見放題), U-NEXT(見放題), Amazon Video(レンタル)',
+    },
     {movieUid: 'movie-gladiator', source: 'unext', status: 'ng'},
     {movieUid: 'movie-gladiator', source: 'tmdb', status: 'ng'},
     {movieUid: 'movie-gladiator', source: 'discas', status: 'ng'},

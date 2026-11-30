@@ -106,6 +106,28 @@ const summary = (slug: string, organization: string) => ({
   lastYear: 2026,
 });
 
+const withFirstMovie = (
+  grouping: 'year' | 'list',
+  overrides: Record<string, unknown>,
+) => ({
+  ...mockAwardDetail,
+  grouping,
+  years: [
+    {
+      ...mockAwardDetail.years[0],
+      movies: [{...mockAwardDetail.years[0].movies[0], ...overrides}],
+    },
+  ],
+});
+
+const netflix = {
+  availabilityStatus: 'watchable',
+  availability: [
+    {source: 'tmdb', detail: 'Netflix(見放題)', checkedAt: 1_764_000_000},
+  ],
+  availabilityCheckedAt: 1_764_000_000,
+};
+
 describe('Award detail page', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -216,7 +238,7 @@ describe('Award detail page', () => {
       ) as {title: string};
 
       expect(titleDescriptor.title).toBe(
-        'カンヌ国際映画祭 パルム・ドール 歴代受賞作一覧（2021–2023） | SHINE',
+        'カンヌ国際映画祭 パルム・ドール 歴代受賞作一覧と配信状況（2021–2023） | SHINE',
       );
     });
 
@@ -425,6 +447,105 @@ describe('Award detail page', () => {
       );
 
       expect(screen.getByText('宅配レンタルのみ・要確認')).toBeInTheDocument();
+    });
+
+    it('受賞作の行に配信サービスを出す', () => {
+      render(
+        <AwardDetailPage
+          {...createComponentProperties(
+            cast<LoaderData>({
+              award: withFirstMovie('year', netflix),
+              locale: 'ja',
+            }),
+          )}
+        />,
+      );
+
+      expect(screen.getByText('Netflix 見放題')).toBeInTheDocument();
+    });
+
+    it('リスト型の賞でも行に配信サービスを出す', () => {
+      render(
+        <AwardDetailPage
+          {...createComponentProperties(
+            cast<LoaderData>({
+              award: withFirstMovie('list', netflix),
+              locale: 'ja',
+            }),
+          )}
+        />,
+      );
+
+      expect(screen.getByText('Netflix 見放題')).toBeInTheDocument();
+    });
+
+    it('配信状況を確認した日と提供元を出す', () => {
+      render(
+        <AwardDetailPage
+          {...createComponentProperties(
+            cast<LoaderData>({
+              award: withFirstMovie('year', netflix),
+              locale: 'ja',
+            }),
+          )}
+        />,
+      );
+
+      expect(
+        screen.getByText('配信状況の確認 2025-11-25・配信情報の提供 JustWatch'),
+      ).toBeInTheDocument();
+    });
+
+    it('確認日に幅があれば古い日と新しい日を出す', () => {
+      const award = {
+        ...mockAwardDetail,
+        years: [
+          {
+            ...mockAwardDetail.years[0],
+            movies: [
+              {
+                ...mockAwardDetail.years[0].movies[0],
+                availabilityCheckedAt: 1_764_000_000,
+              },
+            ],
+          },
+          {
+            ...mockAwardDetail.years[1],
+            movies: [
+              {
+                ...mockAwardDetail.years[1].movies[0],
+                availabilityCheckedAt: 1_764_000_000 + 3 * 86_400,
+              },
+            ],
+          },
+        ],
+      };
+
+      render(
+        <AwardDetailPage
+          {...createComponentProperties(
+            cast<LoaderData>({award, locale: 'ja'}),
+          )}
+        />,
+      );
+
+      expect(
+        screen.getByText(
+          '配信状況の確認 2025-11-25〜2025-11-28・配信情報の提供 JustWatch',
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('確認日が無ければ確認日の行を出さない', () => {
+      render(
+        <AwardDetailPage
+          {...createComponentProperties(
+            cast<LoaderData>({award: mockAwardDetail, locale: 'ja'}),
+          )}
+        />,
+      );
+
+      expect(screen.queryByText(/配信状況の確認/)).not.toBeInTheDocument();
     });
 
     it('リスト型の賞で順位の付いた作品に順位を出す', () => {
