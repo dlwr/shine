@@ -53,6 +53,7 @@ function toAwardMovieEntry(
   row: AwardMovieRow,
   availabilityByMovie: Map<string, MovieAvailability>,
 ): AwardMovieEntry {
+  const availability = availabilityByMovie.get(row.movieUid);
   return {
     uid: row.movieUid,
     title: row.jaTitle ?? row.defaultTitle ?? undefined,
@@ -60,7 +61,13 @@ function toAwardMovieEntry(
     posterUrl: row.posterUrl ?? undefined,
     isWinner: row.isWinner === 1,
     specialMention: row.specialMention ?? undefined,
-    availabilityStatus: availabilityStatusOf(availabilityByMovie, row.movieUid),
+    availabilityStatus: availability?.status ?? 'unchecked',
+    ...(availability?.watchable.length && {
+      availability: availability.watchable,
+    }),
+    ...(availability?.tmdbCheckedAt && {
+      availabilityCheckedAt: availability.tmdbCheckedAt,
+    }),
   };
 }
 
@@ -217,13 +224,7 @@ export class AwardsService extends BaseService {
         continue;
       }
 
-      const entry = toAwardMovieEntry(row, availabilityByMovie);
-      const watchable = availabilityByMovie.get(row.movieUid)?.watchable;
-      if (watchable && watchable.length > 0) {
-        entry.availability = watchable;
-      }
-
-      movieEntries.push(entry);
+      movieEntries.push(toAwardMovieEntry(row, availabilityByMovie));
     }
 
     movieEntries.sort(compareAwardMovies);

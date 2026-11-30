@@ -1,5 +1,5 @@
 {
-  "awards:academy-best-picture:2000:v4": [
+  "awards:academy-best-picture:2000:v5": [
     "cachedAt",
     "data.availabilitySummary.rentalOnly",
     "data.availabilitySummary.total",
@@ -42,7 +42,7 @@
     "data.organization",
     "data.slug"
   ],
-  "awards:academy-best-picture:v9": [
+  "awards:academy-best-picture:v10": [
     "cachedAt",
     "data.availabilitySummary.rentalOnly",
     "data.availabilitySummary.total",
@@ -56,7 +56,11 @@
     "data.slug",
     "data.years[].ceremonyNumber",
     "data.years[].filmCount",
+    "data.years[].movies[].availabilityCheckedAt",
     "data.years[].movies[].availabilityStatus",
+    "data.years[].movies[].availability[].checkedAt",
+    "data.years[].movies[].availability[].detail",
+    "data.years[].movies[].availability[].source",
     "data.years[].movies[].isWinner",
     "data.years[].movies[].movieYear",
     "data.years[].movies[].posterUrl",
@@ -64,7 +68,7 @@
     "data.years[].movies[].uid",
     "data.years[].year"
   ],
-  "awards:academy-director:v9": [
+  "awards:academy-director:v10": [
     "cachedAt",
     "data.description",
     "data.grouping",

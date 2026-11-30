@@ -14,6 +14,7 @@ const SOURCE_ORDER = ['tmdb', 'unext', 'discas', 'geo'];
 export type MovieAvailability = {
   status: JapanAvailabilityStatus;
   watchable: WatchableAvailability[];
+  tmdbCheckedAt: number | undefined;
 };
 
 export async function loadMovieAvailabilityByMovie(
@@ -57,8 +58,10 @@ export async function loadMovieAvailabilityByMovie(
     const latest = SOURCE_ORDER.map(source =>
       latestBySource.get(source),
     ).filter((row): row is Row => row !== undefined);
+    const tmdb = latestBySource.get('tmdb');
     result.set(movieUid, {
       status: judgeJapanAvailability(latest),
+      tmdbCheckedAt: tmdb?.status === 'error' ? undefined : tmdb?.checkedAt,
       watchable: latest
         .filter(row => row.status === 'ok')
         .map(row => ({
