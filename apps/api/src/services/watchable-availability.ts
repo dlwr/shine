@@ -43,6 +43,11 @@ export async function loadMovieAvailabilityByMovie(
   for (const row of rows) {
     const latestBySource =
       latestByMovie.get(row.movieUid) ?? new Map<string, Row>();
+    const previous = latestBySource.get(row.source);
+    if (previous && row.status === 'error' && previous.status !== 'error') {
+      continue;
+    }
+
     latestBySource.set(row.source, row);
     latestByMovie.set(row.movieUid, latestBySource);
   }

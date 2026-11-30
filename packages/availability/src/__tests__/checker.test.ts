@@ -7,7 +7,11 @@ import {movieAvailabilityChecks} from '@shine/database/schema/movie-availability
 import {movies} from '@shine/database/schema/movies';
 import {migrate} from '@shine/database/testing';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import {checkMovieAvailability, deleteNonOkChecks} from '../checker';
+import {
+  checkMovieAvailability,
+  deleteNonOkChecks,
+  loadLatestResults,
+} from '../checker';
 import type {SourceCheckResult} from '../types';
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -171,6 +175,62 @@ describe('checkMovieAvailability', () => {
     expect(decision.available).toBe(true);
   });
 
+  it('keeps using a fresh ok record when a later check errored', async () => {
+    await database.insert(movieAvailabilityChecks).values([
+      {
+        movieUid: 'movie-a',
+        source: 'discas',
+        status: 'ok',
+        detail: 'Matched',
+        checkedAt: nowEpoch - 2 * DAY_SECONDS,
+      },
+      {
+        movieUid: 'movie-a',
+        source: 'discas',
+        status: 'error',
+        detail: 'HTTP 403',
+        checkedAt: nowEpoch - 1 * DAY_SECONDS,
+      },
+    ]);
+    const runners = {discas: vi.fn(async () => ngResult('discas'))};
+
+    const decision = await checkMovieAvailability(database, movie, {
+      sourceRunners: runners,
+      now,
+    });
+
+    expect(runners.discas).not.toHaveBeenCalled();
+    expect(decision.available).toBe(true);
+  });
+
+  it('falls back to the last known result when the runner keeps failing', async () => {
+    await database.insert(movieAvailabilityChecks).values({
+      movieUid: 'movie-a',
+      source: 'discas',
+      status: 'ok',
+      detail: 'Matched',
+      checkedAt: nowEpoch - 8 * DAY_SECONDS,
+    });
+    const runners = {
+      discas: vi.fn(async (): Promise<SourceCheckResult> => ({
+        source: 'discas',
+        status: 'error',
+        detail: 'HTTP 403',
+      })),
+    };
+
+    const decision = await checkMovieAvailability(database, movie, {
+      sourceRunners: runners,
+      now,
+      retryDelayMs: 0,
+    });
+
+    expect(runners.discas).toHaveBeenCalledTimes(2);
+    expect(decision.results).toEqual([
+      {source: 'discas', status: 'ok', detail: 'Matched', fromCache: true},
+    ]);
+  });
+
   it('retries once when a runner returns error and uses the retry result', async () => {
     let calls = 0;
     const runners = {
@@ -243,6 +303,75 @@ describe('checkMovieAvailability', () => {
 
     expect(decision.available).toBe(false);
     expect(decision.results.some(r => r.status === 'error')).toBe(true);
+  });
+});
+
+describe('loadLatestResults', () => {
+  let database: ReturnType<typeof getDatabase>;
+
+  beforeEach(async () => {
+    const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'shine-test-'));
+    const environment: Environment = {
+      DATABASE_FILE_URL: `file:${path.join(directory, 'test.db')}`,
+    };
+    database = getDatabase(environment);
+    await migrate(database, {migrationsFolder});
+    await database.insert(movies).values({uid: 'movie-a', year: 1972});
+  });
+
+  it('does not let an error hide the previous result', async () => {
+    await database.insert(movieAvailabilityChecks).values([
+      {
+        movieUid: 'movie-a',
+        source: 'discas',
+        status: 'ok',
+        detail: 'Matched',
+        checkedAt: nowEpoch - 2 * DAY_SECONDS,
+      },
+      {
+        movieUid: 'movie-a',
+        source: 'discas',
+        status: 'error',
+        detail: 'HTTP 403',
+        checkedAt: nowEpoch - 1 * DAY_SECONDS,
+      },
+    ]);
+
+    const results = await loadLatestResults(
+      database,
+      'movie-a',
+      ['discas'],
+      nowEpoch,
+    );
+
+    expect(results).toEqual([
+      {
+        source: 'discas',
+        status: 'ok',
+        detail: 'Matched',
+        checkedAt: nowEpoch - 2 * DAY_SECONDS,
+        isFresh: true,
+      },
+    ]);
+  });
+
+  it('returns the error when the source has no other result', async () => {
+    await database.insert(movieAvailabilityChecks).values({
+      movieUid: 'movie-a',
+      source: 'discas',
+      status: 'error',
+      detail: 'HTTP 403',
+      checkedAt: nowEpoch - 1 * DAY_SECONDS,
+    });
+
+    const results = await loadLatestResults(
+      database,
+      'movie-a',
+      ['discas'],
+      nowEpoch,
+    );
+
+    expect(results.map(result => result.status)).toEqual(['error']);
   });
 });
 

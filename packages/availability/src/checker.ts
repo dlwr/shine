@@ -46,12 +46,12 @@ function isFresh(
   return false;
 }
 
-async function loadFreshResult(
+async function loadKnownResult(
   database: Database,
   movieUid: string,
   source: AvailabilitySource,
   nowEpoch: number,
-): Promise<SourceCheckResult | undefined> {
+): Promise<{result: SourceCheckResult; isFresh: boolean} | undefined> {
   const rows = await database
     .select({
       status: movieAvailabilityChecks.status,
@@ -67,12 +67,15 @@ async function loadFreshResult(
     )
     .orderBy(movieAvailabilityChecks.checkedAt);
 
-  const latest = rows.at(-1);
-  if (!latest || !isFresh(latest.status, latest.checkedAt, nowEpoch)) {
+  const known = rows.findLast(row => row.status !== 'error');
+  if (!known) {
     return undefined;
   }
 
-  return {source, status: latest.status, detail: latest.detail ?? undefined};
+  return {
+    result: {source, status: known.status, detail: known.detail ?? undefined},
+    isFresh: isFresh(known.status, known.checkedAt, nowEpoch),
+  };
 }
 
 export type LatestSourceResult = SourceCheckResult & {
@@ -108,6 +111,11 @@ export async function loadLatestResults(
 
   const latestBySource = new Map<AvailabilitySource, LatestSourceResult>();
   for (const row of rows) {
+    const previous = latestBySource.get(row.source);
+    if (previous && row.status === 'error' && previous.status !== 'error') {
+      continue;
+    }
+
     latestBySource.set(row.source, {
       source: row.source,
       status: row.status,
@@ -154,9 +162,9 @@ export async function checkMovieAvailability(
   for (const [source, runner] of Object.entries(options.sourceRunners) as Array<
     [AvailabilitySource, SourceRunner]
   >) {
-    const cached = await loadFreshResult(database, movie.uid, source, nowEpoch);
-    if (cached) {
-      results.push({...cached, fromCache: true});
+    const known = await loadKnownResult(database, movie.uid, source, nowEpoch);
+    if (known?.isFresh) {
+      results.push({...known.result, fromCache: true});
       continue;
     }
 
@@ -166,7 +174,11 @@ export async function checkMovieAvailability(
       result = await runner(movie);
     }
 
-    results.push({...result, fromCache: false});
+    results.push(
+      known && result.status === 'error'
+        ? {...known.result, fromCache: true}
+        : {...result, fromCache: false},
+    );
     await database.insert(movieAvailabilityChecks).values({
       movieUid: movie.uid,
       source: result.source,
