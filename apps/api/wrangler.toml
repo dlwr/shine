@@ -39,10 +39,6 @@ simple = { limit = 30, period = 60 }
 [env.production]
 name = "shine-api"
 
-# DISCAS は日本国外からのアクセスに 403 を返す
-[env.production.placement]
-region = "aws:ap-northeast-1"
-
 [env.production.vars]
 INDEXNOW_KEY = "b0391d9101c7ffce5d5f62eb7ea6e754"
 MCP_DISABLED = "false"
