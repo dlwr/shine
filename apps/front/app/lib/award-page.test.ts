@@ -1,8 +1,10 @@
 import {describe, expect, it} from 'vitest';
 import {
+  availabilityCheckedRange,
   awardLeadText,
   awardPagePath,
   awardPageTitle,
+  awardStreamingText,
   awardSummaryLine,
   buildAwardItemList,
   type AwardDetailData,
@@ -111,6 +113,12 @@ describe('awardPagePath', () => {
 });
 
 describe('awardPageTitle', () => {
+  it('年度制は歴代受賞作一覧と配信状況を出す', () => {
+    expect(awardPageTitle(yearAward)).toBe(
+      'カンヌ国際映画祭 パルム・ドール 歴代受賞作一覧と配信状況（2021–2023） | SHINE',
+    );
+  });
+
   it('リスト型は作品数とページ番号を出す', () => {
     expect(awardPageTitle(listAward)).toBe(
       'POPEYE 全3作品（2ページ目） | SHINE',
@@ -242,5 +250,79 @@ describe('awardLeadText', () => {
 
   it('リスト型は出さない', () => {
     expect(awardLeadText(listAward)).toBeUndefined();
+  });
+});
+
+const checkedAward = (
+  ...entries: Array<Partial<AwardDetailData['years'][number]['movies'][number]>>
+): AwardDetailData => ({
+  ...yearAward,
+  years: entries.map((entry, index) => ({
+    year: 2023 - index,
+    filmCount: 20,
+    movies: [{...movie(`m-${index}`), ...entry}],
+  })),
+});
+
+const offering = (source: string) => ({
+  source,
+  detail: undefined,
+  checkedAt: 1_700_000_000,
+});
+
+describe('awardStreamingText', () => {
+  it('配信で観られる受賞作を数える', () => {
+    const award = checkedAward(
+      {availability: [offering('tmdb')], availabilityCheckedAt: 1},
+      {availability: [offering('unext')], availabilityCheckedAt: 1},
+      {availabilityStatus: 'unwatchable', availabilityCheckedAt: 1},
+    );
+
+    expect(awardStreamingText(award)).toBe(
+      '受賞作3本のうち、いま日本で配信されているのは2本。',
+    );
+  });
+
+  it('宅配レンタルだけの受賞作は配信に数えない', () => {
+    const award = checkedAward(
+      {availability: [offering('tmdb')], availabilityCheckedAt: 1},
+      {availability: [offering('discas')], availabilityStatus: 'rental_only'},
+    );
+
+    expect(awardStreamingText(award)).toBe(
+      '受賞作2本のうち、いま日本で配信されているのは1本。',
+    );
+  });
+
+  it('配信の確認が済んだ受賞作が無ければ出さない', () => {
+    expect(awardStreamingText(yearAward)).toBeUndefined();
+  });
+
+  it('リスト型は出さない', () => {
+    const award = {
+      ...checkedAward({availabilityCheckedAt: 1}),
+      grouping: 'list' as const,
+    };
+
+    expect(awardStreamingText(award)).toBeUndefined();
+  });
+});
+
+describe('availabilityCheckedRange', () => {
+  it('確認日の一番古いものと新しいものを返す', () => {
+    const award = checkedAward(
+      {availabilityCheckedAt: 1_700_000_500},
+      {availabilityCheckedAt: 1_700_000_100},
+      {availabilityCheckedAt: 1_700_000_900},
+    );
+
+    expect(availabilityCheckedRange(award)).toEqual({
+      oldest: 1_700_000_100,
+      newest: 1_700_000_900,
+    });
+  });
+
+  it('確認日が 1 つも無ければ返さない', () => {
+    expect(availabilityCheckedRange(yearAward)).toBeUndefined();
   });
 });

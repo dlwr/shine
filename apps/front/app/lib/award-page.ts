@@ -11,6 +11,7 @@ export type {
 } from './api-types';
 import type {
   AwardDetailData,
+  AwardMovieEntryData,
   AwardPageData,
   PersonAwardDetailData,
 } from './api-types';
@@ -113,7 +114,7 @@ export function awardPageTitle(award: AwardPageData): string {
   }
 
   if (award.grouping === 'year') {
-    return `${heading} 歴代受賞作一覧（${first}–${last}） | SHINE`;
+    return `${heading} 歴代受賞作一覧と配信状況（${first}–${last}） | SHINE`;
   }
 
   const page = award.pagination?.page ?? 1;
@@ -173,5 +174,45 @@ export function awardLeadText(award: AwardPageData): string | undefined {
   const latestText = latest
     ? `最新の受賞作は${ceremonyLabel(latest)}の『${latestTitle}』。`
     : '';
-  return `${latestText}${first}年から${last}年までの受賞作${countWinners(award)}本を収録。`;
+  return `${latestText}${first}年から${last}年までの受賞作${countWinners(award)}本を収録。${awardStreamingText(award) ?? ''}`;
+}
+
+const STREAMING_SOURCES = new Set(['tmdb', 'unext']);
+
+function isStreaming(movie: AwardMovieEntryData): boolean {
+  return (
+    movie.availability?.some(entry => STREAMING_SOURCES.has(entry.source)) ??
+    false
+  );
+}
+
+export function awardStreamingText(award: AwardPageData): string | undefined {
+  if (award.grouping !== 'year') {
+    return undefined;
+  }
+
+  const winners = award.years.flatMap(group => group.movies);
+  const hasCheckedWinner = winners.some(
+    movie => movie.availabilityCheckedAt !== undefined || isStreaming(movie),
+  );
+  if (!hasCheckedWinner) {
+    return undefined;
+  }
+
+  const streaming = winners.filter(movie => isStreaming(movie)).length;
+  return `受賞作${winners.length}本のうち、いま日本で配信されているのは${streaming}本。`;
+}
+
+export function availabilityCheckedRange(
+  award: AwardDetailData,
+): {oldest: number; newest: number} | undefined {
+  const checkedAt = award.years
+    .flatMap(group => group.movies)
+    .map(movie => movie.availabilityCheckedAt)
+    .filter(value => value !== undefined);
+  if (checkedAt.length === 0) {
+    return undefined;
+  }
+
+  return {oldest: Math.min(...checkedAt), newest: Math.max(...checkedAt)};
 }
