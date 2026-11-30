@@ -65,6 +65,7 @@ Key design patterns:
 - UUID primary keys; camelCase in schema mapped to snake_case in the database (`casing: 'snake_case'`)
 - Soft delete on movies via `deleted_at` — every movie lookup (API and scrapers) must filter or skip soft-deleted rows
 - 「日本で観られるか」の判定は `apps/api/src/services/japan-availability.ts` の 1 か所（source ごとの最新の確認で ok があれば観られる、DISCAS だけ ok は別作品の混入があるので「宅配レンタルのみ（要確認）」、ng があれば観られない、それ以外は未確認）。賞ページ・年別ページの `availabilitySummary` と `/awards/:slug/unavailable` はこれで数える
+- DISCAS は 2026-11-24 から日本国外からのアクセスに 403 を返す。本番の API は `placement` で東京に置いてある（`apps/api/wrangler.toml`）。GitHub Actions の `availability-check` は米国から出るので通らない。確認が error のときは前の ok/ng をそのまま使い（`packages/availability/src/checker.ts`）、読む側（`loadLatestResults`・`watchable-availability.ts`）も error で前の結果を隠さない
 
 ## Common Commands
 
