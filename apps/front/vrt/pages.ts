@@ -21,6 +21,7 @@ export const pages = [
   '/monthly',
   '/watched',
   '/developers',
+  '/about',
   '/search?q=グリーン',
   '/movies/movie-beauty',
   '/movies/movie-vrt-long-title',

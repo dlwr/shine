@@ -31,6 +31,7 @@ export default [
   route('shiritori', 'routes/shiritori.tsx'),
   route('robots.txt', 'routes/robots.tsx'),
   route('developers', 'routes/developers.tsx'),
+  route('about', 'routes/about.tsx'),
   route('mcp/server-card', 'routes/agent-discovery.ts', {
     id: 'mcp-server-card',
   }),

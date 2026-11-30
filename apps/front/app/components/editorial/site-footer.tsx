@@ -7,6 +7,7 @@ const COPY = {
     searchLabel: '映画を検索する',
     awardsLabel: '映画賞から探す',
     developersLabel: 'AI・開発者向け',
+    aboutLabel: '運営とデータ',
     dataCredit: '映画データは',
     dataCreditTail: 'と Wikipedia を利用しています。',
   },
@@ -18,6 +19,7 @@ const COPY = {
     searchLabel: 'Search films',
     awardsLabel: 'Browse by award',
     developersLabel: 'For developers',
+    aboutLabel: 'Who runs this',
     dataCredit: 'Film data from',
     dataCreditTail: 'and Wikipedia.',
   },
@@ -52,6 +54,11 @@ export function SiteFooter({locale = 'ja'}: {locale?: string}) {
           href="/developers"
           className="inline-block font-label text-xs font-bold border border-ink px-3 py-1.5 no-underline text-ink">
           {copy.developersLabel}
+        </a>
+        <a
+          href="/about"
+          className="inline-block font-label text-xs font-bold border border-ink px-3 py-1.5 no-underline text-ink">
+          {copy.aboutLabel}
         </a>
       </div>
 
