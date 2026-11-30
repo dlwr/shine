@@ -13,9 +13,6 @@ import {translations} from '@shine/database/schema/translations';
 
 type Database = ReturnType<typeof getDatabase>;
 
-// VRT は時計を 2026-09-15 に固定して確認日を画面に出すので、実行日で変わらない値にする
-export const SEEDED_CHECKED_AT = 1_789_311_600;
-
 export const seededPeopleUids = {
   mendes: '11111111-1111-4111-8111-111111111111',
   spacey: '22222222-2222-4222-8222-222222222222',
@@ -171,27 +168,23 @@ export async function seedPublicData(database: Database): Promise<void> {
       title: 'Review',
     },
   ]);
-  await database.insert(movieAvailabilityChecks).values(
-    [
-      ...['movie-beauty', 'movie-green'].map(movieUid => ({
-        movieUid,
-        source: 'unext' as const,
-        status: 'ok' as const,
-        detail: 'https://video.unext.jp/',
-      })),
-      {
-        movieUid: 'movie-beauty',
-        source: 'tmdb' as const,
-        status: 'ok' as const,
-        detail: 'Netflix(見放題), U-NEXT(見放題), Amazon Video(レンタル)',
-      },
-      ...(['unext', 'tmdb', 'discas'] as const).map(source => ({
-        movieUid: 'movie-gladiator',
-        source,
-        status: 'ng' as const,
-      })),
-    ].map(check => ({...check, checkedAt: SEEDED_CHECKED_AT})),
-  );
+  await database.insert(movieAvailabilityChecks).values([
+    ...['movie-beauty', 'movie-green'].map(movieUid => ({
+      movieUid,
+      source: 'unext' as const,
+      status: 'ok' as const,
+      detail: 'https://video.unext.jp/',
+    })),
+    {
+      movieUid: 'movie-beauty',
+      source: 'tmdb',
+      status: 'ok',
+      detail: 'Netflix(見放題), U-NEXT(見放題), Amazon Video(レンタル)',
+    },
+    {movieUid: 'movie-gladiator', source: 'unext', status: 'ng'},
+    {movieUid: 'movie-gladiator', source: 'tmdb', status: 'ng'},
+    {movieUid: 'movie-gladiator', source: 'discas', status: 'ng'},
+  ]);
   await database.insert(people).values([
     {
       uid: seededPeopleUids.mendes,
