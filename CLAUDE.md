@@ -65,6 +65,7 @@ Key design patterns:
 - UUID primary keys; camelCase in schema mapped to snake_case in the database (`casing: 'snake_case'`)
 - Soft delete on movies via `deleted_at` — every movie lookup (API and scrapers) must filter or skip soft-deleted rows
 - 「日本で観られるか」の判定は `apps/api/src/services/japan-availability.ts` の 1 か所（source ごとの最新の確認で ok があれば観られる、DISCAS だけ ok は別作品の混入があるので「宅配レンタルのみ（要確認）」、ng があれば観られない、それ以外は未確認）。賞ページ・年別ページの `availabilitySummary` と `/awards/:slug/unavailable` はこれで数える
+- 賞ページ（`/awards/:slug`）は「受賞作をいま日本でどこで観られるか」の一覧（2026-11-30 に本人と決めた。Google の AI 要約で代われない、日々変わる情報を主役にする）。受賞作の行に配信サービスを出し、年度制の賞は `?service=netflix` などで絞れる（`lib/award-service-filter.ts`。絞ったページは `noindex, follow` で canonical は元のページ。賞 × サービスの専用ページは量産しない）。確認日を保つ cron は無く、賞ページが開かれたときに TMDb の確認が 7 日より古い受賞作を応答の後で 20 本まで取り直して、その賞の KV の鍵を消す（`award-availability-refresh.ts`。賞ごとに 10 分に 1 回まで、ng も 7 日で取り直す、失敗は記録しない）。映画ページを開いたときの確認（ok 7 日・ng 90 日、U-NEXT・DISCAS も見る）とは別の経路
 - DISCAS は 2026-11-24 から、日本国外の訪問が起こしたアクセスに 403 を返す（判定は Worker の場所でなく訪問者の国に付いてくるので、API を `placement` で東京に置いても通らない。#892 で試して戻した）。API は訪問者の国が JP のときだけ DISCAS を確認する（`buildOnDemandRunners` の `visitorCountry`）。GitHub Actions の `availability-check` は米国から出るので通らない。確認が error のときは前の ok/ng をそのまま使い（`packages/availability/src/checker.ts`）、読む側（`loadLatestResults`・`watchable-availability.ts`）も error で前の結果を隠さない
 
 ## Common Commands
