@@ -43,7 +43,7 @@
     "data.organization",
     "data.slug"
   ],
-  "awards:academy-best-picture:v10": [
+  "awards:academy-best-picture:v11": [
     "cachedAt",
     "data.availabilitySummary.rentalOnly",
     "data.availabilitySummary.total",
@@ -69,7 +69,7 @@
     "data.years[].movies[].uid",
     "data.years[].year"
   ],
-  "awards:academy-director:v10": [
+  "awards:academy-director:v11": [
     "cachedAt",
     "data.description",
     "data.grouping",
@@ -78,6 +78,11 @@
     "data.slug",
     "data.years[].ceremonyNumber",
     "data.years[].nominees[].isWinner",
+    "data.years[].nominees[].movies[].availabilityCheckedAt",
+    "data.years[].nominees[].movies[].availabilityStatus",
+    "data.years[].nominees[].movies[].availability[].checkedAt",
+    "data.years[].nominees[].movies[].availability[].detail",
+    "data.years[].nominees[].movies[].availability[].source",
     "data.years[].nominees[].movies[].movieYear",
     "data.years[].nominees[].movies[].title",
     "data.years[].nominees[].movies[].uid",

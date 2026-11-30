@@ -7,7 +7,6 @@ import {movieAvailabilityChecks} from '@shine/database/schema/movie-availability
 import {movies} from '@shine/database/schema/movies';
 import {migrate} from '@shine/database/testing';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
-import type {AwardMovieEntry} from '../../types/awards';
 import {
   refreshStaleTmdbChecks,
   staleAvailabilityCandidates,
@@ -22,48 +21,27 @@ const migrationsFolder = path.resolve(
 const DAY = 24 * 60 * 60;
 const NOW = 1_800_000_000;
 
-function entry(uid: string, availabilityCheckedAt?: number): AwardMovieEntry {
-  return {
-    uid,
-    title: uid,
-    movieYear: 2000,
-    posterUrl: undefined,
-    isWinner: true,
-    availabilityStatus: 'unchecked',
-    availabilityCheckedAt,
-  };
-}
-
-function awardOf(...movieEntries: AwardMovieEntry[]) {
-  return {
-    years: [
-      {
-        year: 2000,
-        ceremonyNumber: undefined,
-        filmCount: 0,
-        movies: movieEntries,
-      },
-    ],
-  };
+function entry(uid: string, availabilityCheckedAt?: number) {
+  return {uid, availabilityCheckedAt};
 }
 
 describe('取り直す候補', () => {
   it('確認が 7 日より古い映画だけを選ぶ', () => {
-    const award = awardOf(
+    const award = [
       entry('eight-days', NOW - 8 * DAY),
       entry('six-days', NOW - 6 * DAY),
       entry('today', NOW),
-    );
+    ];
 
     expect(staleAvailabilityCandidates(award, NOW)).toEqual(['eight-days']);
   });
 
   it('確認の古い順に並べる', () => {
-    const award = awardOf(
+    const award = [
       entry('ten-days', NOW - 10 * DAY),
       entry('thirty-days', NOW - 30 * DAY),
       entry('twenty-days', NOW - 20 * DAY),
-    );
+    ];
 
     expect(staleAvailabilityCandidates(award, NOW)).toEqual([
       'thirty-days',
@@ -73,12 +51,12 @@ describe('取り直す候補', () => {
   });
 
   it('確認日の無い映画は確認日のある映画の後に回す', () => {
-    const award = awardOf(
+    const award = [
       entry('never-a'),
       entry('ten-days', NOW - 10 * DAY),
       entry('never-b'),
       entry('twenty-days', NOW - 20 * DAY),
-    );
+    ];
 
     expect(staleAvailabilityCandidates(award, NOW)).toEqual([
       'twenty-days',
@@ -89,22 +67,18 @@ describe('取り直す候補', () => {
   });
 
   it('20 本で打ち切る', () => {
-    const award = awardOf(
-      ...Array.from({length: 25}, (_, index) =>
-        entry(`movie-${index}`, NOW - (40 - index) * DAY),
-      ),
+    const award = Array.from({length: 25}, (_, index) =>
+      entry(`movie-${index}`, NOW - (40 - index) * DAY),
     );
 
     expect(staleAvailabilityCandidates(award, NOW)).toHaveLength(20);
   });
 
   it('複数の回に出た映画は 1 度だけ数える', () => {
-    const award = {
-      years: [
-        ...awardOf(entry('twice', NOW - 10 * DAY)).years,
-        ...awardOf(entry('twice', NOW - 10 * DAY)).years,
-      ],
-    };
+    const award = [
+      entry('twice', NOW - 10 * DAY),
+      entry('twice', NOW - 10 * DAY),
+    ];
 
     expect(staleAvailabilityCandidates(award, NOW)).toEqual(['twice']);
   });

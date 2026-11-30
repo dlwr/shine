@@ -11,21 +11,17 @@ import {
 } from '@shine/database';
 import {movieAvailabilityChecks} from '@shine/database/schema/movie-availability-checks';
 import {movies} from '@shine/database/schema/movies';
-import type {AwardDetail} from '../types/awards';
 
 const STALE_AFTER_SECONDS = 7 * 24 * 60 * 60;
 const MAX_MOVIES_PER_OPEN = 20;
 
 export function staleAvailabilityCandidates(
-  award: Pick<AwardDetail, 'years'>,
+  movies: Array<{uid: string; availabilityCheckedAt?: number}>,
   nowEpoch: number,
 ): string[] {
-  const checkedAtByUid = new Map<string, number | undefined>();
-  for (const group of award.years) {
-    for (const movie of group.movies) {
-      checkedAtByUid.set(movie.uid, movie.availabilityCheckedAt);
-    }
-  }
+  const checkedAtByUid = new Map(
+    movies.map(movie => [movie.uid, movie.availabilityCheckedAt]),
+  );
 
   return checkedAtByUid
     .entries()

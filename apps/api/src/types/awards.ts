@@ -108,6 +108,12 @@ export type PersonAwardNominee = {
     uid: string;
     title: string | undefined;
     movieYear: number | undefined;
+    /** 受賞者の対象作にだけ付く */
+    availabilityStatus?: JapanAvailabilityStatus;
+    /** 受賞者の対象作にだけ付く。観られると判定された視聴手段 */
+    availability?: WatchableAvailability[];
+    /** 受賞者の対象作にだけ付く。TMDb の配信情報を最後に確認できた時刻（epoch 秒） */
+    availabilityCheckedAt?: number;
   }>;
 };
 

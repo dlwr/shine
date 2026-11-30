@@ -56,7 +56,7 @@ awardsRoutes.get('/', async c => {
   });
 });
 
-const awardDetailKey = (slug: string) => `awards:${slug}:v10`;
+const awardDetailKey = (slug: string) => `awards:${slug}:v11`;
 
 const REFRESH_ATTEMPT_INTERVAL = 600;
 
@@ -78,11 +78,21 @@ function readAwardDetail(
 async function refreshStaleAvailability(
   c: AwardsContext,
   cache: EdgeCache,
-  award: AwardDetail,
+  award: AwardDetail | PersonAwardDetail,
 ): Promise<void> {
   const apiKey = c.env.TMDB_API_KEY;
   const nowEpoch = Math.floor(Date.now() / 1000);
-  const candidates = apiKey ? staleAvailabilityCandidates(award, nowEpoch) : [];
+  const shownMovies =
+    award.grouping === 'person'
+      ? award.years.flatMap(group =>
+          group.nominees
+            .filter(nominee => nominee.isWinner)
+            .flatMap(nominee => nominee.movies),
+        )
+      : award.years.flatMap(group => group.movies);
+  const candidates = apiKey
+    ? staleAvailabilityCandidates(shownMovies, nowEpoch)
+    : [];
   if (!apiKey || candidates.length === 0) {
     return;
   }
@@ -136,9 +146,7 @@ awardsRoutes.get('/:slug', async c => {
     return c.json({error: 'Award not found'}, 404);
   }
 
-  if (full.grouping !== 'person') {
-    await refreshStaleAvailability(c, cache, full);
-  }
+  await refreshStaleAvailability(c, cache, full);
 
   const etag = createETag(award);
   if (shouldCheckETag(c.req, etag)) {
