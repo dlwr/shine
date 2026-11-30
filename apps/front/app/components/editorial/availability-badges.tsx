@@ -154,7 +154,7 @@ const BADGE_CLASS =
 
 const ACTION_BADGE_CLASS = `${BADGE_CLASS} border-ink text-ink underline decoration-dotted underline-offset-2 hover:bg-ink hover:text-surface transition-colors`;
 
-function formatCheckedDate(checkedAt: number): string {
+export function formatCheckedDate(checkedAt: number): string {
   return new Date(checkedAt * 1000).toLocaleDateString('sv-SE', {
     timeZone: 'Asia/Tokyo',
   });

@@ -1,3 +1,4 @@
+import {AvailabilityBadges} from '@/components/editorial/availability-badges';
 import {AvailabilityStatusMark} from '@/components/editorial/availability-status-mark';
 import {AwardMovieRow, RankLabel} from '@/components/editorial/award-movie-row';
 import {AwardYearFrame} from '@/components/editorial/award-year-frame';
@@ -17,6 +18,7 @@ function ListRow({movie}: {movie: AwardMovieEntryData}) {
   const rank = /^\d+位$/.test(movie.specialMention ?? '')
     ? movie.specialMention
     : undefined;
+  const isRentalOnly = movie.availabilityStatus === 'rental_only';
 
   return (
     <a
@@ -33,7 +35,14 @@ function ListRow({movie}: {movie: AwardMovieEntryData}) {
         <span className="font-display font-extrabold text-sm leading-none">
           {title}
         </span>
-        <AvailabilityStatusMark status={movie.availabilityStatus} />
+        <AvailabilityBadges
+          availability={movie.availability}
+          showCheckedDate={false}
+          isRentalOnly={isRentalOnly}
+        />
+        {!(isRentalOnly && movie.availability?.length) && (
+          <AvailabilityStatusMark status={movie.availabilityStatus} />
+        )}
       </span>
       {movie.movieYear && (
         <span className="font-label text-xs text-ink-muted shrink-0">

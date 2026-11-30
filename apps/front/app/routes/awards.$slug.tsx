@@ -1,5 +1,8 @@
 import type {Route} from './+types/awards.$slug';
-import {AvailabilitySummaryLine} from '@/components/editorial/availability-summary-line';
+import {
+  AvailabilityCheckedNote,
+  AvailabilitySummaryLine,
+} from '@/components/editorial/availability-summary-line';
 import {AwardBody} from '@/components/editorial/award-body';
 import {FirstPickSection} from '@/components/editorial/first-pick-section';
 import {Masthead} from '@/components/editorial/masthead';
@@ -8,6 +11,7 @@ import {DEFAULT_LOCALE, getLocaleFromRequest, type Locale} from '@/lib/locale';
 import {SITE_URL, buildSocialMeta} from '@/lib/meta';
 import {awardHeading} from '@/lib/awards';
 import {
+  availabilityCheckedRange,
   awardLeadText,
   awardPagePath,
   awardPageTitle,
@@ -100,11 +104,16 @@ export default function AwardDetailPage({loaderData}: Route.ComponentProps) {
         </p>
         {leadText && <p className="mb-4 text-sm leading-relaxed">{leadText}</p>}
         {award.grouping !== 'person' && (
-          <AvailabilitySummaryLine
-            summary={award.availabilitySummary}
-            unavailableHref={`/awards/${award.slug}/unavailable`}
-            className="mb-4"
-          />
+          <div className="mb-4">
+            <AvailabilitySummaryLine
+              summary={award.availabilitySummary}
+              unavailableHref={`/awards/${award.slug}/unavailable`}
+            />
+            <AvailabilityCheckedNote
+              range={availabilityCheckedRange(award)}
+              className="mt-1"
+            />
+          </div>
         )}
 
         {award.grouping === 'year' && !award.subAward && (
