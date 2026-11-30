@@ -5,6 +5,7 @@ import type {
   AwardsListData,
   AwardSummaryData,
 } from '@/lib/api-types';
+import {isYearPageWorthIndexing} from '@/lib/award-page';
 import {buildUrlSet, type SitemapEntry} from '@/lib/sitemap';
 import {sitemapResponse} from '@/lib/sitemap-source';
 
@@ -63,10 +64,12 @@ function subPageEntries(
 
   if (award.grouping === 'year') {
     return [
-      ...(detail?.years ?? []).map((group): SitemapEntry => ({
-        path: `/awards/${award.slug}/${group.year}`,
-        changefreq: 'monthly',
-      })),
+      ...(detail?.grouping === 'year' ? detail.years : [])
+        .filter(group => isYearPageWorthIndexing(group.filmCount))
+        .map((group): SitemapEntry => ({
+          path: `/awards/${award.slug}/${group.year}`,
+          changefreq: 'monthly',
+        })),
       ...unavailableEntries(award, detail),
     ];
   }

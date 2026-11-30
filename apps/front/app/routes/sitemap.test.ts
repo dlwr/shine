@@ -292,6 +292,26 @@ describe('sitemap/awards.xml', () => {
     );
   });
 
+  it('年ページは出品作が 3 本以上ある回だけ列挙する', async () => {
+    mockSearchResponse({awards: [{slug: 'palme-dor', grouping: 'year'}]});
+    mockSearchResponse({
+      grouping: 'year',
+      years: [
+        {year: 2023, filmCount: 21},
+        {year: 2022, filmCount: 2},
+        {year: 2021, filmCount: 3},
+      ],
+    });
+
+    const response = await sitemapAwardsLoader(createAwardsArguments());
+    const xml = await response.text();
+
+    expect(xml.match(/awards\/palme-dor\/\d{4}/g)).toEqual([
+      'awards/palme-dor/2023',
+      'awards/palme-dor/2021',
+    ]);
+  });
+
   it('トップページのURLを列挙する', async () => {
     mockSearchResponse({awards: []});
 

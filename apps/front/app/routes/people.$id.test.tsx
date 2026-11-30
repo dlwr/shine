@@ -101,6 +101,13 @@ const robotsOf = (credits: PersonData['credits']) =>
     } as Route.MetaArgs) as Array<{name?: string; content?: string}>
   ).find(descriptor => descriptor.name === 'robots')?.content;
 
+const googlebotOf = (credits: PersonData['credits']) =>
+  (
+    meta({
+      loaderData: {person: {...person, credits}, locale: 'ja'},
+    } as Route.MetaArgs) as Array<{name?: string; content?: string}>
+  ).find(descriptor => descriptor.name === 'googlebot')?.content;
+
 const timelineOf = () =>
   screen.getByRole('heading', {name: /年表/}).closest('section')!;
 
@@ -187,6 +194,14 @@ describe('PersonPage', () => {
 
     it('個人賞のある人物は1本でも index させる', () => {
       expect(robotsOf([person.credits[0]])).toBeUndefined();
+    });
+
+    it('個人賞のある人物は Google にだけ noindex にする', () => {
+      expect(googlebotOf([person.credits[0]])).toBe('noindex, follow');
+    });
+
+    it('個人賞の無い人物には googlebot を重ねて付けない', () => {
+      expect(googlebotOf([plainCredit('a')])).toBeUndefined();
     });
   });
 

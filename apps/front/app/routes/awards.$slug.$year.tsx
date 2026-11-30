@@ -9,7 +9,8 @@ import {Masthead} from '@/components/editorial/masthead';
 import {SiteFooter} from '@/components/editorial/site-footer';
 import {YearNavLink} from '@/components/editorial/year-nav-link';
 import {DEFAULT_LOCALE, getLocaleFromRequest, type Locale} from '@/lib/locale';
-import {SITE_URL, buildSocialMeta} from '@/lib/meta';
+import {NOINDEX_FOLLOW, SITE_URL, buildSocialMeta} from '@/lib/meta';
+import {isYearPageWorthIndexing} from '@/lib/award-page';
 import {awardHeading} from '@/lib/awards';
 import type {AwardYearDetailData, AwardsListData} from '@/lib/api-types';
 import {loadApiJson, tryApiJson} from '@/lib/api';
@@ -54,6 +55,7 @@ export function meta({loaderData}: Route.MetaArgs): Route.MetaDescriptors {
       largeImage: true,
     }),
     {'script:ld+json': buildItemList(award)},
+    ...(isYearPageWorthIndexing(award.movies.length) ? [] : [NOINDEX_FOLLOW]),
   ];
 }
 

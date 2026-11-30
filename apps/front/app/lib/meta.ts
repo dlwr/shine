@@ -9,6 +9,11 @@ export const NOINDEX_FOLLOW: MetaDescriptor = {
   content: 'noindex, follow',
 };
 
+export const GOOGLE_NOINDEX_FOLLOW: MetaDescriptor = {
+  name: 'googlebot',
+  content: 'noindex, follow',
+};
+
 const OPEN_GRAPH_LOCALES: Record<Locale, string> = {
   ja: 'ja_JP',
   en: 'en_US',

@@ -208,7 +208,27 @@ const robotsOf = (detail: MovieDetailData) =>
     movieId: detail.uid,
   }).find(descriptor => 'name' in descriptor && descriptor.name === 'robots');
 
+const googlebotOf = (detail: MovieDetailData) =>
+  buildMovieDetailMeta({
+    payload: {movieDetail: detail, locale: 'ja'},
+    matches: [],
+    movieId: detail.uid,
+  }).find(
+    descriptor => 'name' in descriptor && descriptor.name === 'googlebot',
+  );
+
 describe('buildMovieDetailMeta', () => {
+  it('API が載せると判定した映画は Google にだけ noindex, follow を付ける', () => {
+    expect(googlebotOf(movieDetail())).toEqual({
+      name: 'googlebot',
+      content: 'noindex, follow',
+    });
+  });
+
+  it('API が載せないと判定した映画には googlebot を重ねて付けない', () => {
+    expect(googlebotOf(movieDetail({worthIndexing: false}))).toBeUndefined();
+  });
+
   it('API が載せると判定した映画には robots を付けない', () => {
     expect(robotsOf(movieDetail())).toBeUndefined();
   });
