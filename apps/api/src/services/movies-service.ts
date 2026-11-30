@@ -19,22 +19,12 @@ import type {SearchOptions} from '../types/search';
 import {personLocalizedName} from './person-name';
 import {localizedPosterUrl} from './localized-poster-url';
 
-const MIN_NOMINATIONS_TO_INDEX = 2;
-
 const worthIndexing = sql<number>`
-  (
-    EXISTS (
-      SELECT 1
-      FROM translations
-      WHERE translations.resource_type = 'movie_description'
-        AND translations.resource_uid = movies.uid
-        AND translations.language_code = 'ja'
-    )
-    OR (
-      SELECT COUNT(*)
-      FROM nominations
-      WHERE nominations.movie_uid = movies.uid
-    ) >= ${MIN_NOMINATIONS_TO_INDEX}
+  EXISTS (
+    SELECT 1
+    FROM nominations
+    WHERE nominations.movie_uid = movies.uid
+      AND nominations.is_winner = 1
   )
 `;
 

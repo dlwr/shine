@@ -29,9 +29,8 @@ async function createTestEnvironment(): Promise<Environment> {
 
   await database.insert(movies).values([
     {uid: 'movie-ja-description', year: 2020},
-    {uid: 'movie-ja-title', year: 2021},
+    {uid: 'movie-winner', year: 2021},
     {uid: 'movie-two-nominations', year: 2022},
-    {uid: 'movie-one-nomination', year: 2023},
   ]);
 
   await database.insert(translations).values([
@@ -50,28 +49,22 @@ async function createTestEnvironment(): Promise<Environment> {
     },
     {
       resourceType: 'movie_title',
-      resourceUid: 'movie-ja-title',
-      languageCode: 'ja',
-      content: '邦題',
+      resourceUid: 'movie-winner',
+      languageCode: 'en',
+      content: 'Winner',
+      isDefault: 1,
     },
     {
       resourceType: 'movie_title',
       resourceUid: 'movie-two-nominations',
-      languageCode: 'en',
-      content: 'Two Nominations',
-      isDefault: 1,
+      languageCode: 'ja',
+      content: '二度ノミネート',
     },
     {
       resourceType: 'movie_description',
       resourceUid: 'movie-two-nominations',
-      languageCode: 'en',
-      content: 'English synopsis',
-    },
-    {
-      resourceType: 'movie_title',
-      resourceUid: 'movie-one-nomination',
       languageCode: 'ja',
-      content: '一度だけノミネート',
+      content: '日本語のあらすじ',
     },
   ]);
 
@@ -107,13 +100,13 @@ async function createTestEnvironment(): Promise<Environment> {
       movieUid: 'movie-two-nominations',
       ceremonyUid: 'ceremony-2023',
       categoryUid: 'cat-director',
-      isWinner: 1,
+      isWinner: 0,
     },
     {
-      movieUid: 'movie-one-nomination',
+      movieUid: 'movie-winner',
       ceremonyUid: 'ceremony-2023',
       categoryUid: 'cat-picture',
-      isWinner: 0,
+      isWinner: 1,
     },
   ]);
 
@@ -127,43 +120,34 @@ describe('検索エンジンに載せる映画', () => {
     service = new MoviesService(await createTestEnvironment());
   });
 
-  it('日本語のあらすじがあれば載せる', async () => {
-    const details = await service.getMovieDetails('movie-ja-description', 'ja');
+  it('受賞が 1 件あれば日本語が無くても載せる', async () => {
+    const details = await service.getMovieDetails('movie-winner', 'ja');
 
     expect(details.worthIndexing).toBe(true);
   });
 
-  it('ノミネートが 2 件以上あれば日本語が無くても載せる', async () => {
+  it('日本語のあらすじがあっても受賞が無ければ載せない', async () => {
+    const details = await service.getMovieDetails('movie-ja-description', 'ja');
+
+    expect(details.worthIndexing).toBe(false);
+  });
+
+  it('ノミネートが何件あっても受賞が無ければ載せない', async () => {
     const details = await service.getMovieDetails(
       'movie-two-nominations',
       'ja',
     );
 
-    expect(details.worthIndexing).toBe(true);
-  });
-
-  it('邦題だけでは載せない', async () => {
-    const details = await service.getMovieDetails('movie-ja-title', 'ja');
-
-    expect(details.worthIndexing).toBe(false);
-  });
-
-  it('ノミネートが 1 件だけでは載せない', async () => {
-    const details = await service.getMovieDetails('movie-one-nomination', 'ja');
-
     expect(details.worthIndexing).toBe(false);
   });
 
   it('locale が en でも同じ条件で決める', async () => {
-    const details = await service.getMovieDetails('movie-ja-title', 'en');
+    const details = await service.getMovieDetails('movie-winner', 'en');
 
-    expect(details.worthIndexing).toBe(false);
+    expect(details.worthIndexing).toBe(true);
   });
 
   it('uid 一覧には載せる映画だけを入れる', async () => {
-    expect(await service.listMovieUids()).toEqual([
-      'movie-ja-description',
-      'movie-two-nominations',
-    ]);
+    expect(await service.listMovieUids()).toEqual(['movie-winner']);
   });
 });
