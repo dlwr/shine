@@ -116,6 +116,37 @@ describe('POST /movies/:id/availability/check', () => {
     ]);
   });
 
+  it('日本国外の訪問では DISCAS へ取りに行かない', async () => {
+    await database.insert(movieAvailabilityChecks).values({
+      movieUid: 'movie-a',
+      source: 'discas',
+      status: 'ok',
+      detail: 'Matched (stale)',
+      checkedAt: Math.floor(Date.now() / 1000) - 30 * 24 * 60 * 60,
+    });
+    const fetchMock = vi.fn(
+      async () => new Response('unavailable', {status: 503}),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const request = new Request('http://localhost/movie-a/availability/check', {
+      method: 'POST',
+    });
+    Object.defineProperty(request, 'cf', {value: {country: 'SG'}});
+    const background: Array<Promise<unknown>> = [];
+
+    await moviesRoutes.fetch(request, environment, {
+      waitUntil(task: Promise<unknown>) {
+        background.push(task);
+      },
+      passThroughOnException: vi.fn(),
+      props: {},
+    });
+    await Promise.all(background);
+
+    const urls = fetchMock.mock.calls.map(call => String(call.at(0)));
+    expect(urls.filter(url => url.includes('tsite.jp'))).toEqual([]);
+  });
+
   it('同一IPからの過剰リクエストには429を返す', async () => {
     await database.insert(movieAvailabilityChecks).values([
       {

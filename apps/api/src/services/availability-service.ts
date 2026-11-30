@@ -54,6 +54,7 @@ function shouldRefresh(known: LatestSourceResult[]): boolean {
 export function buildOnDemandRunners(
   environment: Environment,
   fetchImpl: FetchLike = fetch,
+  options: {visitorCountry?: string} = {},
 ): SourceRunners {
   const tmdbApiKey = environment.TMDB_API_KEY ?? '';
   const alternativeTitlesCache = new Map<string, Promise<string[]>>();
@@ -79,7 +80,7 @@ export function buildOnDemandRunners(
     return [...new Set([...movie.japaneseTitles, ...alternativeTitles])];
   }
 
-  return {
+  const runners: SourceRunners = {
     async tmdb(movie) {
       if (!tmdbApiKey || !movie.tmdbId) {
         return {
@@ -98,13 +99,20 @@ export function buildOnDemandRunners(
         year: movie.year,
       });
     },
-    async discas(movie) {
+  };
+
+  // DISCAS は日本国外の訪問から起きたアクセスに 403 を返す
+  const {visitorCountry} = options;
+  if (visitorCountry === undefined || visitorCountry === 'JP') {
+    runners.discas = async movie => {
       const {checkDiscas} = await loadAvailability();
       return checkDiscas(await titlesForSearch(movie), fetchImpl, {
         year: movie.year,
       });
-    },
-  };
+    };
+  }
+
+  return runners;
 }
 
 async function refreshQuietly(check: () => Promise<unknown>): Promise<void> {
@@ -149,7 +157,7 @@ export class AvailabilityService extends BaseService {
       const known = await loadLatestResults(
         this.database,
         movie.uid,
-        Object.keys(runners) as AvailabilitySource[],
+        ON_DEMAND_SOURCES,
         nowEpoch,
       );
       if (known.length > 0) {
