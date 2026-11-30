@@ -24,11 +24,14 @@ movieAvailabilityRoutes.post('/:id/availability/check', async c => {
   }
 
   try {
+    const country = c.req.raw.cf?.country;
     const service = new AvailabilityService(c.env);
     const background: Array<Promise<void>> = [];
     const result = await service.checkMovie(
       c.req.param('id'),
-      buildOnDemandRunners(c.env),
+      buildOnDemandRunners(c.env, fetch, {
+        visitorCountry: typeof country === 'string' ? country : undefined,
+      }),
       {
         defer(task) {
           background.push(task);

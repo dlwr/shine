@@ -8,7 +8,10 @@ import {movies} from '@shine/database/schema/movies';
 import {translations} from '@shine/database/schema/translations';
 import {migrate} from '@shine/database/testing';
 import {beforeEach, describe, expect, it} from 'vitest';
-import {AvailabilityService} from '../availability-service';
+import {
+  AvailabilityService,
+  buildOnDemandRunners,
+} from '../availability-service';
 import type {SourceRunners} from '@shine/availability';
 
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
@@ -236,6 +239,61 @@ describe('AvailabilityService.checkMovie', () => {
     const result = await service.checkMovie('movie-a', runners);
 
     expect(result?.availability[0]?.detail).toBe('Matched again');
+  });
+});
+
+describe('AvailabilityService.checkMovie の既知の結果', () => {
+  let environment: Environment;
+  let database: TestDatabase;
+
+  beforeEach(async () => {
+    ({environment, database} = await createTestEnvironment());
+    await seedMovie(database);
+  });
+
+  it('runner を渡していない source の既知の結果も返す', async () => {
+    const staleEpoch = Math.floor(Date.now() / 1000) - 30 * 24 * 60 * 60;
+    await database.insert(movieAvailabilityChecks).values({
+      movieUid: 'movie-a',
+      source: 'discas',
+      status: 'ok',
+      detail: 'Matched (stale)',
+      checkedAt: staleEpoch,
+    });
+    const runners: SourceRunners = {
+      async unext() {
+        return {source: 'unext', status: 'ng', detail: 'gone'};
+      },
+    };
+
+    const service = new AvailabilityService(environment);
+    const result = await service.checkMovie('movie-a', runners, {
+      defer() {},
+    });
+
+    expect(result?.availability).toEqual([
+      {source: 'discas', detail: 'Matched (stale)', checkedAt: staleEpoch},
+    ]);
+  });
+});
+
+describe('buildOnDemandRunners', () => {
+  it('日本国外の訪問では DISCAS の runner を作らない', () => {
+    const runners = buildOnDemandRunners({}, fetch, {visitorCountry: 'SG'});
+
+    expect(Object.keys(runners)).toEqual(['tmdb', 'unext']);
+  });
+
+  it('日本の訪問では DISCAS の runner を作る', () => {
+    const runners = buildOnDemandRunners({}, fetch, {visitorCountry: 'JP'});
+
+    expect(Object.keys(runners)).toEqual(['tmdb', 'unext', 'discas']);
+  });
+
+  it('訪問者の国が分からなければ DISCAS の runner を作る', () => {
+    const runners = buildOnDemandRunners({});
+
+    expect(Object.keys(runners)).toEqual(['tmdb', 'unext', 'discas']);
   });
 });
 
