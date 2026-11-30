@@ -1143,14 +1143,12 @@ describe('PersonAwardsService.getPersonAwardBySlug', () => {
   });
 
   it('受賞者の対象作に視聴手段を付ける', async () => {
-    await database
-      .insert(movieAvailabilityChecks)
-      .values({
-        movieUid: 'movie-d',
-        source: 'unext',
-        status: 'ok',
-        checkedAt: 1,
-      });
+    await database.insert(movieAvailabilityChecks).values({
+      movieUid: 'movie-d',
+      source: 'unext',
+      status: 'ok',
+      checkedAt: 1,
+    });
 
     const result = await service.getPersonAwardBySlug('japan-academy-director');
 
@@ -1160,14 +1158,12 @@ describe('PersonAwardsService.getPersonAwardBySlug', () => {
   });
 
   it('受賞者の対象作に TMDb の確認日を付ける', async () => {
-    await database
-      .insert(movieAvailabilityChecks)
-      .values({
-        movieUid: 'movie-d',
-        source: 'tmdb',
-        status: 'ng',
-        checkedAt: 5,
-      });
+    await database.insert(movieAvailabilityChecks).values({
+      movieUid: 'movie-d',
+      source: 'tmdb',
+      status: 'ng',
+      checkedAt: 5,
+    });
 
     const result = await service.getPersonAwardBySlug('japan-academy-director');
 
@@ -1192,14 +1188,12 @@ describe('PersonAwardsService.getPersonAwardBySlug', () => {
   });
 
   it('受賞していない候補の対象作には視聴手段を付けない', async () => {
-    await database
-      .insert(movieAvailabilityChecks)
-      .values({
-        movieUid: 'movie-c',
-        source: 'unext',
-        status: 'ok',
-        checkedAt: 1,
-      });
+    await database.insert(movieAvailabilityChecks).values({
+      movieUid: 'movie-c',
+      source: 'unext',
+      status: 'ok',
+      checkedAt: 1,
+    });
 
     const result = await service.getPersonAwardBySlug('japan-academy-director');
 
