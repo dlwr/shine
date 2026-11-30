@@ -3,6 +3,7 @@ export const pages = [
   '/quiz',
   '/awards',
   '/awards/academy-best-picture',
+  '/awards/academy-best-picture?service=netflix',
   '/awards/academy-best-picture/2000',
   '/awards/academy-best-picture/unavailable',
   '/people',
