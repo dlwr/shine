@@ -160,7 +160,7 @@ export function awardLeadText(award: AwardPageData): string | undefined {
     const nomineesText = hasLosingNominee(award)
       ? `とノミネート${countNominees(award)}人`
       : '';
-    return `${latestText}${first}年から${last}年までの受賞者${countPersonWinners(award)}人${nomineesText}を収録。`;
+    return `${latestText}${first}年から${last}年までの受賞者${countPersonWinners(award)}人${nomineesText}を収録。${awardStreamingText(award) ?? ''}`;
   }
 
   if (award.grouping !== 'year') {
@@ -177,9 +177,29 @@ export function awardLeadText(award: AwardPageData): string | undefined {
   return `${latestText}${first}年から${last}年までの受賞作${countWinners(award)}本を収録。${awardStreamingText(award) ?? ''}`;
 }
 
+type CheckedMovie = Pick<
+  AwardMovieEntryData,
+  'uid' | 'availability' | 'availabilityCheckedAt'
+>;
+
+function shownMovies(award: AwardPageData): CheckedMovie[] {
+  if (award.grouping !== 'person') {
+    return award.years.flatMap(group => group.movies);
+  }
+
+  const winnerMovies = award.years.flatMap(group =>
+    group.nominees
+      .filter(nominee => nominee.isWinner)
+      .flatMap(nominee => nominee.movies),
+  );
+  return new Map(winnerMovies.map(movie => [movie.uid, movie]))
+    .values()
+    .toArray();
+}
+
 const STREAMING_SOURCES = new Set(['tmdb', 'unext']);
 
-function isStreaming(movie: AwardMovieEntryData): boolean {
+function isStreaming(movie: CheckedMovie): boolean {
   return (
     movie.availability?.some(entry => STREAMING_SOURCES.has(entry.source)) ??
     false
@@ -187,11 +207,11 @@ function isStreaming(movie: AwardMovieEntryData): boolean {
 }
 
 export function awardStreamingText(award: AwardPageData): string | undefined {
-  if (award.grouping !== 'year') {
+  if (award.grouping === 'list') {
     return undefined;
   }
 
-  const winners = award.years.flatMap(group => group.movies);
+  const winners = shownMovies(award);
   const hasCheckedWinner = winners.some(
     movie => movie.availabilityCheckedAt !== undefined || isStreaming(movie),
   );
@@ -200,14 +220,14 @@ export function awardStreamingText(award: AwardPageData): string | undefined {
   }
 
   const streaming = winners.filter(movie => isStreaming(movie)).length;
-  return `受賞作${winners.length}本のうち、いま日本で配信されているのは${streaming}本。`;
+  const label = award.grouping === 'person' ? '受賞の対象作' : '受賞作';
+  return `${label}${winners.length}本のうち、いま日本で配信されているのは${streaming}本。`;
 }
 
 export function availabilityCheckedRange(
-  award: AwardDetailData,
+  award: AwardPageData,
 ): {oldest: number; newest: number} | undefined {
-  const checkedAt = award.years
-    .flatMap(group => group.movies)
+  const checkedAt = shownMovies(award)
     .map(movie => movie.availabilityCheckedAt)
     .filter(value => value !== undefined);
   if (checkedAt.length === 0) {

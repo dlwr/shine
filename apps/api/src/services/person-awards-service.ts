@@ -18,6 +18,7 @@ import {localizedPosterUrl} from './localized-poster-url';
 import {
   availabilityStatusOf,
   loadMovieAvailabilityByMovie,
+  type MovieAvailability,
 } from './watchable-availability';
 
 export class PersonAwardsService extends BaseService {
@@ -115,7 +116,27 @@ export class PersonAwardsService extends BaseService {
       }
     }
 
-    const firstPick = await this.findFirstPick(years);
+    const winnerMovies = years.flatMap(group =>
+      group.nominees
+        .filter(nominee => nominee.isWinner)
+        .flatMap(nominee => nominee.movies),
+    );
+    const availabilityByMovie = await loadMovieAvailabilityByMovie(
+      this.database,
+      [...new Set(winnerMovies.map(movie => movie.uid))],
+    );
+    const firstPick = await this.findFirstPick(years, availabilityByMovie);
+    for (const movie of winnerMovies) {
+      const availability = availabilityByMovie.get(movie.uid);
+      movie.availabilityStatus = availability?.status ?? 'unchecked';
+      if (availability?.watchable.length) {
+        movie.availability = availability.watchable;
+      }
+
+      if (availability?.tmdbCheckedAt !== undefined) {
+        movie.availabilityCheckedAt = availability.tmdbCheckedAt;
+      }
+    }
 
     return {
       slug: definition.slug,
@@ -130,6 +151,7 @@ export class PersonAwardsService extends BaseService {
 
   private async findFirstPick(
     years: PersonAwardYearGroup[],
+    availabilityByMovie: Map<string, MovieAvailability>,
   ): Promise<PersonAwardFirstPick | undefined> {
     const candidates = years
       .slice(1)
@@ -140,14 +162,6 @@ export class PersonAwardsService extends BaseService {
             nominee.movies.map(movie => ({group, nominee, movie})),
           ),
       );
-    if (candidates.length === 0) {
-      return undefined;
-    }
-
-    const availabilityByMovie = await loadMovieAvailabilityByMovie(
-      this.database,
-      [...new Set(candidates.map(candidate => candidate.movie.uid))],
-    );
     const pick = candidates.find(
       candidate =>
         availabilityStatusOf(availabilityByMovie, candidate.movie.uid) ===

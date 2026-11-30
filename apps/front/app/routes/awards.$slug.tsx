@@ -121,7 +121,12 @@ export default function AwardDetailPage({loaderData}: Route.ComponentProps) {
           {awardSummaryLine(award)}
         </p>
         {leadText && <p className="mb-4 text-sm leading-relaxed">{leadText}</p>}
-        {award.grouping !== 'person' && (
+        {award.grouping === 'person' ? (
+          <AvailabilityCheckedNote
+            range={availabilityCheckedRange(award)}
+            className="mb-4"
+          />
+        ) : (
           <div className="mb-4">
             <AvailabilitySummaryLine
               summary={award.availabilitySummary}

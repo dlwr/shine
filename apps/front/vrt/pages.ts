@@ -6,6 +6,7 @@ export const pages = [
   '/awards/academy-best-picture?service=netflix',
   '/awards/academy-best-picture/2000',
   '/awards/academy-best-picture/unavailable',
+  '/awards/academy-director',
   '/people',
   '/people/11111111-1111-4111-8111-111111111111',
   '/people/44444444-4444-4444-8444-444444444444',

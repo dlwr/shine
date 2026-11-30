@@ -1142,6 +1142,68 @@ describe('PersonAwardsService.getPersonAwardBySlug', () => {
     expect(result).not.toHaveProperty('firstPick');
   });
 
+  it('受賞者の対象作に視聴手段を付ける', async () => {
+    await database.insert(movieAvailabilityChecks).values({
+      movieUid: 'movie-d',
+      source: 'unext',
+      status: 'ok',
+      checkedAt: 1,
+    });
+
+    const result = await service.getPersonAwardBySlug('japan-academy-director');
+
+    expect(result?.years[0]?.nominees[0]?.movies[0]?.availability).toEqual([
+      {source: 'unext', detail: undefined, checkedAt: 1},
+    ]);
+  });
+
+  it('受賞者の対象作に TMDb の確認日を付ける', async () => {
+    await database.insert(movieAvailabilityChecks).values({
+      movieUid: 'movie-d',
+      source: 'tmdb',
+      status: 'ng',
+      checkedAt: 5,
+    });
+
+    const result = await service.getPersonAwardBySlug('japan-academy-director');
+
+    expect(
+      result?.years[0]?.nominees[0]?.movies[0]?.availabilityCheckedAt,
+    ).toBe(5);
+  });
+
+  it('DISCAS でしか観られない受賞者の対象作は宅配レンタルのみと返す', async () => {
+    await database.insert(movieAvailabilityChecks).values({
+      movieUid: 'movie-d',
+      source: 'discas',
+      status: 'ok',
+      checkedAt: 1,
+    });
+
+    const result = await service.getPersonAwardBySlug('japan-academy-director');
+
+    expect(result?.years[0]?.nominees[0]?.movies[0]?.availabilityStatus).toBe(
+      'rental_only',
+    );
+  });
+
+  it('受賞していない候補の対象作には視聴手段を付けない', async () => {
+    await database.insert(movieAvailabilityChecks).values({
+      movieUid: 'movie-c',
+      source: 'unext',
+      status: 'ok',
+      checkedAt: 1,
+    });
+
+    const result = await service.getPersonAwardBySlug('japan-academy-director');
+
+    expect(
+      result?.years[0]?.nominees.find(
+        nominee => nominee.uid === 'person-master',
+      )?.movies[0],
+    ).not.toHaveProperty('availability');
+  });
+
   it('年ページは持たない', async () => {
     const result = await new AwardsService(environment).getAwardYear(
       'japan-academy-director',

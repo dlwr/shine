@@ -1,3 +1,4 @@
+import {AvailabilityBadges} from './availability-badges';
 import {AwardYearFrame} from './award-year-frame';
 import {PersonPortrait} from './person-portrait';
 import type {PersonAwardYearGroupData} from '@/lib/api-types';
@@ -21,6 +22,29 @@ function MovieLinks({movies}: {movies: PersonAwardMovieData[]}) {
   );
 }
 
+function WinnerMovies({movies}: {movies: PersonAwardMovieData[]}) {
+  return (
+    <div className="flex flex-col gap-1">
+      {movies.map(movie => (
+        <div
+          key={movie.uid}
+          className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <a
+            href={`/movies/${movie.uid}`}
+            className="border-b border-ink-muted font-label text-[10px] text-ink no-underline">
+            {movie.title ?? 'Unknown Title'}
+          </a>
+          <AvailabilityBadges
+            availability={movie.availability}
+            showCheckedDate={false}
+            isRentalOnly={movie.availabilityStatus === 'rental_only'}
+          />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function WinnerRow({
   nominee,
   showsWinnerMark,
@@ -35,7 +59,7 @@ function WinnerRow({
         profilePath={nominee.profilePath}
         className="w-12 shrink-0 md:w-16"
       />
-      <span className="flex min-w-0 flex-1 flex-col gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         <a
           href={`/people/${nominee.uid}`}
           className="font-display text-base font-extrabold leading-tight text-ink no-underline md:text-lg">
@@ -46,8 +70,8 @@ function WinnerRow({
             {nominee.originalName}
           </span>
         )}
-        <MovieLinks movies={nominee.movies} />
-      </span>
+        <WinnerMovies movies={nominee.movies} />
+      </div>
       {showsWinnerMark && (
         <span className="shrink-0 border border-brand px-1.5 py-0.5 font-display text-xs leading-none text-brand">
           受賞

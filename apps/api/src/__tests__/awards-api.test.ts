@@ -9,6 +9,7 @@ import {awardOrganizations} from '@shine/database/schema/award-organizations';
 import {movieAvailabilityChecks} from '@shine/database/schema/movie-availability-checks';
 import {movies} from '@shine/database/schema/movies';
 import {nominations} from '@shine/database/schema/nominations';
+import {people} from '@shine/database/schema/people';
 import {translations} from '@shine/database/schema/translations';
 import {migrate} from '@shine/database/testing';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -314,7 +315,7 @@ describe('GET /awards/:slug の視聴可否の取り直し', () => {
     await awardsRoutes.request('/palme-dor', {}, environment);
 
     expect(
-      await environment.CACHE_KV!.get('awards:palme-dor:v10'),
+      await environment.CACHE_KV!.get('awards:palme-dor:v11'),
     ).toBeUndefined();
   });
 
@@ -332,7 +333,7 @@ describe('GET /awards/:slug の視聴可否の取り直し', () => {
     await awardsRoutes.request('/palme-dor', {}, environment);
 
     expect(
-      await environment.CACHE_KV!.get('awards:palme-dor:v10'),
+      await environment.CACHE_KV!.get('awards:palme-dor:v11'),
     ).toBeDefined();
   });
 
@@ -344,6 +345,31 @@ describe('GET /awards/:slug の視聴可否の取り直し', () => {
     await awardsRoutes.request('/palme-dor', {}, environment);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('個人賞のページでも、受賞者の対象作の確認を足す', async () => {
+    const database = getDatabase(environment);
+    await database.insert(awardCategories).values({
+      uid: 'cat-director',
+      organizationUid: 'org-cannes',
+      name: 'Best Director',
+    });
+    await database
+      .insert(people)
+      .values({uid: 'person-triet', tmdbId: 1, name: 'Justine Triet'});
+    await database.insert(nominations).values({
+      movieUid: 'movie-a',
+      ceremonyUid: 'ceremony-2023',
+      categoryUid: 'cat-director',
+      personUid: 'person-triet',
+      isWinner: 1,
+    });
+    await insertTmdbCheck(8);
+
+    await awardsRoutes.request('/cannes-best-director', {}, environment);
+
+    const checks = await tmdbChecks();
+    expect(checks.map(check => check.status)).toEqual(['ng', 'ok']);
   });
 
   it('TMDb の鍵が無ければ確認を足さない', async () => {

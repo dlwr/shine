@@ -58,6 +58,42 @@ describe('PersonAwardYearSection', () => {
     expect(screen.queryByRole('list')).not.toBeInTheDocument();
   });
 
+  it('受賞者の対象作に配信サービスを出す', () => {
+    const winner = {
+      ...group.nominees[1],
+      movies: [
+        {
+          ...group.nominees[1].movies[0],
+          availabilityStatus: 'watchable' as const,
+          availability: [
+            {source: 'tmdb', detail: 'Netflix(見放題)', checkedAt: 1},
+          ],
+        },
+      ],
+    };
+
+    render(<PersonAwardYearSection group={{...group, nominees: [winner]}} />);
+
+    expect(screen.getByText('Netflix 見放題')).toBeInTheDocument();
+  });
+
+  it('宅配レンタルでしか観られない対象作は要確認と出す', () => {
+    const winner = {
+      ...group.nominees[1],
+      movies: [
+        {
+          ...group.nominees[1].movies[0],
+          availabilityStatus: 'rental_only' as const,
+          availability: [{source: 'discas', detail: undefined, checkedAt: 1}],
+        },
+      ],
+    };
+
+    render(<PersonAwardYearSection group={{...group, nominees: [winner]}} />);
+
+    expect(screen.getByText('宅配レンタルのみ・要確認')).toBeInTheDocument();
+  });
+
   it('候補の無い賞では受賞の札を出さない', () => {
     render(
       <PersonAwardYearSection
