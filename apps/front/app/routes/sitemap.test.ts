@@ -321,6 +321,15 @@ describe('sitemap/awards.xml', () => {
     expect(xml).toContain('<loc>https://shine-film.com/</loc>');
   });
 
+  it('運営とデータの出どころのページのURLを列挙する', async () => {
+    mockSearchResponse({awards: []});
+
+    const response = await sitemapAwardsLoader(createAwardsArguments());
+    const xml = await response.text();
+
+    expect(xml).toContain('<loc>https://shine-film.com/about</loc>');
+  });
+
   it('開発者向けの案内ページのURLを列挙する', async () => {
     mockSearchResponse({awards: []});
 

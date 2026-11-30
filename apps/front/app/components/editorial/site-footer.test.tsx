@@ -76,4 +76,13 @@ describe('SiteFooter', () => {
       '/developers',
     );
   });
+
+  it('運営とデータの出どころのページへリンクする', () => {
+    render(<SiteFooter locale="ja" />);
+
+    expect(screen.getByRole('link', {name: '運営とデータ'})).toHaveAttribute(
+      'href',
+      '/about',
+    );
+  });
 });
