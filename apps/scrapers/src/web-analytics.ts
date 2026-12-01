@@ -37,7 +37,12 @@ export type PageTraffic = {
   pageviews: number;
   visits: number;
   onwardPageviews: number;
+  searchVisits: number;
+  googleVisits: number;
 };
+
+const GOOGLE_HOST = /(^|\.)google\.[a-z.]+$/;
+const OTHER_SEARCH_HOST = /(^|\.)(bing\.com|duckduckgo\.com)$|^search\.yahoo\./;
 
 export type MonthlyPickPage = {
   month: string;
@@ -128,11 +133,22 @@ export async function fetchJapanPageTraffic(
       pageviews: 0,
       visits: 0,
       onwardPageviews: 0,
+      searchVisits: 0,
+      googleVisits: 0,
     };
+    const {refererHost} = row.dimensions;
     page.pageviews += row.count;
     page.visits += row.sum.visits;
-    if (row.dimensions.refererHost === SITE_HOST) {
+    if (refererHost === SITE_HOST) {
       page.onwardPageviews += row.count;
+    }
+
+    if (GOOGLE_HOST.test(refererHost)) {
+      page.googleVisits += row.sum.visits;
+    }
+
+    if (GOOGLE_HOST.test(refererHost) || OTHER_SEARCH_HOST.test(refererHost)) {
+      page.searchVisits += row.sum.visits;
     }
     byPath.set(path, page);
   }
@@ -189,11 +205,19 @@ export function formatLeadingIndicator(
   topPaths = 5,
 ): string {
   const traffic = allTraffic.filter(page => isVisitorPath(page.path));
-  const total = {pageviews: 0, visits: 0, onwardPageviews: 0};
+  const total = {
+    pageviews: 0,
+    visits: 0,
+    onwardPageviews: 0,
+    searchVisits: 0,
+    googleVisits: 0,
+  };
   for (const page of traffic) {
     total.pageviews += page.pageviews;
     total.visits += page.visits;
     total.onwardPageviews += page.onwardPageviews;
+    total.searchVisits += page.searchVisits;
+    total.googleVisits += page.googleVisits;
   }
   const byPath = new Map(traffic.map(page => [page.path, page]));
   const top = traffic
@@ -203,8 +227,9 @@ export function formatLeadingIndicator(
     .join('、');
 
   return [
-    `北極星と先行指標（国=Japan・bot と /admin 除外、${tokyoDateTime(window.from)} 〜 ${tokyoDateTime(window.to)} JST）${isSampled(traffic) ? '（値が全部 10 の倍数なのでサンプル推定の可能性がある）' : ''}`,
-    `北極星（サイト内から次のページを開いた回数）: ${total.onwardPageviews}`,
+    `KPI（国=Japan・bot と /admin 除外、${tokyoDateTime(window.from)} 〜 ${tokyoDateTime(window.to)} JST）${isSampled(traffic) ? '（値が全部 10 の倍数なのでサンプル推定の可能性がある）' : ''}`,
+    `回遊（サイト内から次のページを開いた回数）: ${total.onwardPageviews}`,
+    `検索流入（検索エンジンからの訪問）: ${total.searchVisits}（うち Google ${total.googleVisits}）`,
     `全体: PV ${total.pageviews} / 訪問 ${total.visits}`,
     ...monthlyPicks.map(pick => {
       const page = byPath.get(pick.path);

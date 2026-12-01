@@ -68,8 +68,22 @@ describe('fetchJapanPageTraffic', () => {
     );
 
     expect(result).toStrictEqual([
-      {path: '/', pageviews: 60, visits: 20, onwardPageviews: 0},
-      {path: '/quiz', pageviews: 40, visits: 10, onwardPageviews: 0},
+      {
+        path: '/',
+        pageviews: 60,
+        visits: 20,
+        onwardPageviews: 0,
+        searchVisits: 0,
+        googleVisits: 0,
+      },
+      {
+        path: '/quiz',
+        pageviews: 40,
+        visits: 10,
+        onwardPageviews: 0,
+        searchVisits: 0,
+        googleVisits: 0,
+      },
     ]);
   });
 
@@ -99,8 +113,51 @@ describe('fetchJapanPageTraffic', () => {
     );
 
     expect(result).toStrictEqual([
-      {path: '/movies/a', pageviews: 5, visits: 2, onwardPageviews: 3},
+      {
+        path: '/movies/a',
+        pageviews: 5,
+        visits: 2,
+        onwardPageviews: 3,
+        searchVisits: 2,
+        googleVisits: 0,
+      },
     ]);
+  });
+
+  it('検索エンジンからの訪問をパスごとに数え、Google は別にも数える', async () => {
+    const fetchImpl = vi.fn(async () =>
+      trafficResponse([
+        {
+          path: '/people/a',
+          pageviews: 3,
+          visits: 3,
+          refererHost: 'www.bing.com',
+        },
+        {
+          path: '/people/a',
+          pageviews: 2,
+          visits: 2,
+          refererHost: 'www.google.co.jp',
+        },
+        {
+          path: '/people/a',
+          pageviews: 1,
+          visits: 1,
+          refererHost: 'search.yahoo.co.jp',
+        },
+        {path: '/people/a', pageviews: 4, visits: 4, refererHost: 't.co'},
+        {path: '/people/a', pageviews: 5, visits: 5, refererHost: ''},
+      ]),
+    );
+
+    const [page] = await fetchJapanPageTraffic(
+      credentials,
+      new Date('2026-09-15T00:00:00.000Z'),
+      new Date('2026-09-22T00:00:00.000Z'),
+      fetchImpl,
+    );
+
+    expect(page).toMatchObject({searchVisits: 6, googleVisits: 2});
   });
 
   it('日ごとに割った行をパスごとに足す', async () => {
@@ -142,8 +199,22 @@ describe('fetchJapanPageTraffic', () => {
     );
 
     expect(result).toStrictEqual([
-      {path: '/', pageviews: 7, visits: 3, onwardPageviews: 0},
-      {path: '/quiz', pageviews: 2, visits: 0, onwardPageviews: 0},
+      {
+        path: '/',
+        pageviews: 7,
+        visits: 3,
+        onwardPageviews: 0,
+        searchVisits: 0,
+        googleVisits: 0,
+      },
+      {
+        path: '/quiz',
+        pageviews: 2,
+        visits: 0,
+        onwardPageviews: 0,
+        searchVisits: 0,
+        googleVisits: 0,
+      },
     ]);
   });
 
@@ -310,16 +381,46 @@ describe('leadingIndicatorReport', () => {
 
 describe('formatLeadingIndicator', () => {
   const traffic: PageTraffic[] = [
-    {path: '/', pageviews: 60, visits: 20, onwardPageviews: 0},
-    {path: '/quiz', pageviews: 40, visits: 10, onwardPageviews: 4},
+    {
+      path: '/',
+      pageviews: 60,
+      visits: 20,
+      onwardPageviews: 0,
+      searchVisits: 0,
+      googleVisits: 0,
+    },
+    {
+      path: '/quiz',
+      pageviews: 40,
+      visits: 10,
+      onwardPageviews: 4,
+      searchVisits: 0,
+      googleVisits: 0,
+    },
     {
       path: '/admin/movies/selections',
       pageviews: 14,
       visits: 3,
       onwardPageviews: 11,
+      searchVisits: 4,
+      googleVisits: 4,
     },
-    {path: '/movies/sep', pageviews: 9, visits: 1, onwardPageviews: 8},
-    {path: '/people', pageviews: 5, visits: 2, onwardPageviews: 3},
+    {
+      path: '/movies/sep',
+      pageviews: 9,
+      visits: 1,
+      onwardPageviews: 8,
+      searchVisits: 0,
+      googleVisits: 0,
+    },
+    {
+      path: '/people',
+      pageviews: 5,
+      visits: 2,
+      onwardPageviews: 3,
+      searchVisits: 0,
+      googleVisits: 0,
+    },
   ];
   const window = {
     from: new Date('2026-09-15T10:00:00.000Z'),
@@ -337,13 +438,27 @@ describe('formatLeadingIndicator', () => {
     );
 
     expect(heading).toBe(
-      '北極星と先行指標（国=Japan・bot と /admin 除外、2026-09-15 19:00 〜 2026-09-22 18:00 JST）',
+      'KPI（国=Japan・bot と /admin 除外、2026-09-15 19:00 〜 2026-09-22 18:00 JST）',
     );
   });
 
-  it('北極星としてサイト内から開いた PV を /admin を除いて足す', () => {
+  it('回遊としてサイト内から開いた PV を /admin を除いて足す', () => {
     expect(formatLeadingIndicator(traffic, picks, window)).toContain(
-      '北極星（サイト内から次のページを開いた回数）: 15',
+      '回遊（サイト内から次のページを開いた回数）: 15',
+    );
+  });
+
+  it('検索流入として検索エンジンからの訪問を /admin を除いて足し、Google を内訳で出す', () => {
+    const searched = traffic.map(page =>
+      page.path === '/people'
+        ? {...page, searchVisits: 2, googleVisits: 1}
+        : page.path === '/'
+          ? {...page, searchVisits: 7, googleVisits: 0}
+          : page,
+    );
+
+    expect(formatLeadingIndicator(searched, picks, window)).toContain(
+      '検索流入（検索エンジンからの訪問）: 9（うち Google 1）',
     );
   });
 
@@ -382,8 +497,22 @@ describe('formatLeadingIndicator', () => {
 
   it('値が全部 10 の倍数ならサンプル値だと注記する', () => {
     const sampled: PageTraffic[] = [
-      {path: '/', pageviews: 60, visits: 20, onwardPageviews: 0},
-      {path: '/quiz', pageviews: 40, visits: 10, onwardPageviews: 10},
+      {
+        path: '/',
+        pageviews: 60,
+        visits: 20,
+        onwardPageviews: 0,
+        searchVisits: 0,
+        googleVisits: 0,
+      },
+      {
+        path: '/quiz',
+        pageviews: 40,
+        visits: 10,
+        onwardPageviews: 10,
+        searchVisits: 0,
+        googleVisits: 0,
+      },
     ];
 
     expect(formatLeadingIndicator(sampled, picks, window)).toContain(

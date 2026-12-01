@@ -85,10 +85,12 @@ describe('north-star-report', () => {
     );
   });
 
-  it('北極星と先行指標の後ろに今月の1本のリンクを続けて送る', async () => {
+  it('北極星（今月の1本のリンク）を先に、KPI を後ろに続けて送る', async () => {
     await runCli();
 
-    expect(sentContent()).toMatch(/^先行指標: PV 10\n\n補助指標/);
+    expect(sentContent()).toMatch(
+      /^北極星（[^\n]*\n[\s\S]*\n\n先行指標: PV 10$/,
+    );
   });
 
   it('先行指標は今月の1本の映画ページを渡して取る', async () => {
@@ -104,7 +106,7 @@ describe('north-star-report', () => {
 
     await runCli();
 
-    expect(sentContent()).toContain('先行指標の取得に失敗しました: timeout');
+    expect(sentContent()).toContain('KPI の取得に失敗しました: timeout');
   });
 
   it('CLOUDFLARE_API_TOKEN が無ければ先行指標を取らずに断り書きを送る', async () => {
@@ -113,7 +115,7 @@ describe('north-star-report', () => {
     await runCli();
 
     expect(sentContent()).toContain(
-      'CLOUDFLARE_API_TOKEN 未設定のため先行指標をスキップ',
+      'CLOUDFLARE_API_TOKEN 未設定のため KPI をスキップ',
     );
   });
 
