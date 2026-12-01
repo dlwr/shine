@@ -203,8 +203,7 @@ export default function DevelopersPage() {
           </p>
           <p>
             日本で観られるかは、TMDb の配信情報（データ提供
-            JustWatch）と、U-NEXT・TSUTAYA
-            DISCAS・ゲオ宅配レンタルの検索結果で確かめています。
+            JustWatch）と、U-NEXT・TSUTAYA DISCAS の検索結果で確かめています。
           </p>
           <p>誤りもあります。見つけたら下の連絡先から知らせてください。</p>
           <p className="text-ink-muted">{TMDB_ATTRIBUTION}</p>
