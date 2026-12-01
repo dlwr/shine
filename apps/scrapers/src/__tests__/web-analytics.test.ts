@@ -264,6 +264,27 @@ describe('fetchJapanPageTraffic', () => {
     expect(query).toContain('2026-09-22T00:00:00.000Z');
   });
 
+  it('OS の分からない閲覧は自動操作とみて除く', async () => {
+    const fetchImpl = vi.fn(async () =>
+      trafficResponse([{path: '/', pageviews: 1, visits: 1}]),
+    );
+
+    await fetchJapanPageTraffic(
+      credentials,
+      new Date('2026-09-15T00:00:00.000Z'),
+      new Date('2026-09-22T00:00:00.000Z'),
+      fetchImpl,
+    );
+
+    const [, init] = fetchImpl.mock.calls[0] as unknown as [
+      string,
+      {body: string},
+    ];
+    expect((JSON.parse(init.body) as {query: string}).query).toContain(
+      'userAgentOS_neq: "Unknown"',
+    );
+  });
+
   it('GraphQL のエラーを例外にする', async () => {
     const fetchImpl = vi.fn(async () =>
       Response.json(
@@ -438,7 +459,7 @@ describe('formatLeadingIndicator', () => {
     );
 
     expect(heading).toBe(
-      'KPI（国=Japan・bot と /admin 除外、2026-09-15 19:00 〜 2026-09-22 18:00 JST）',
+      'KPI（国=Japan、bot・OS 不明・/admin を除外、2026-09-15 19:00 〜 2026-09-22 18:00 JST）',
     );
   });
 
