@@ -10,7 +10,7 @@ import type {MovieConnection} from '../types/connect';
 export const connectRoutes = new Hono<{Bindings: Environment}>();
 
 const CONNECTION_TTL = 3600;
-const HOPS_TTL = 2_592_000;
+const HOPS_TTL = 7_776_000;
 
 connectRoutes.get('/', async c => {
   const from = c.req.query('from');
