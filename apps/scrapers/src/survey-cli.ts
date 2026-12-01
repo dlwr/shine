@@ -183,13 +183,13 @@ async function northStarSection(): Promise<SurveySection> {
   );
 
   return {
-    title: '今月の1本のリンク（直近 3 か月）',
+    title: '北極星: 今月の1本のリンク（直近 3 か月）',
     body: formatNorthStarReport(counts, new Date(), bookmarkCounts).content,
   };
 }
 
 async function leadingIndicatorSection(): Promise<SurveySection> {
-  const title = '北極星と先行指標（直近 7 日）';
+  const title = 'KPI: 回遊と検索流入（直近 7 日）';
   const credentials = resolveWebAnalyticsCredentials(process.env);
 
   if (!credentials) {
@@ -301,10 +301,13 @@ async function main(options: SurveyOptions): Promise<void> {
   if (options.northStar) {
     sections.push(
       await settleSection(
-        '北極星と先行指標（直近 7 日）',
+        'KPI: 回遊と検索流入（直近 7 日）',
         leadingIndicatorSection,
       ),
-      await settleSection('今月の1本のリンク（直近 3 か月）', northStarSection),
+      await settleSection(
+        '北極星: 今月の1本のリンク（直近 3 か月）',
+        northStarSection,
+      ),
     );
   }
 
@@ -325,7 +328,7 @@ export function createCommand(): Command {
     .description(
       [
         '「なんかやろう」の前の定点計測をまとめて流します。',
-        '本番の TTFB・D1 の読み取り量と上位の文・北極星・先行指標・main の GitHub Actions・大きいソースファイル・直近のコミットを出します。',
+        '本番の TTFB・D1 の読み取り量と上位の文・北極星・KPI・main の GitHub Actions・大きいソースファイル・直近のコミットを出します。',
       ].join('\n'),
     )
     .option(
@@ -342,7 +345,7 @@ export function createCommand(): Command {
     )
     .option('--no-network', '本番ページの計測を省く')
     .option('--no-d1', 'D1 の読み取り量を省く')
-    .option('--no-north-star', '北極星の集計と先行指標を省く')
+    .option('--no-north-star', '北極星の集計と KPI を省く')
     .addHelpText(
       'after',
       `
@@ -353,7 +356,7 @@ Examples:
 Environment variables:
   SHINE_SITE_URL                 計測するサイト (default: https://shine-film.com)
   SHINE_API_URL                  今月の1本を引く API (default: https://shine-api.yuta25.workers.dev)
-  CLOUDFLARE_API_TOKEN           Cloudflare API トークン（権限: Account Analytics:Read。無ければ D1 と先行指標をスキップ）
+  CLOUDFLARE_API_TOKEN           Cloudflare API トークン（権限: Account Analytics:Read。無ければ D1 と KPI をスキップ）
   CLOUDFLARE_ACCOUNT_ID          アカウント ID (default: dlwr のアカウント)
   CF_WEB_ANALYTICS_SITE_TAG      Web Analytics のサイト (default: shine-film.com)
   NORTH_STAR_OWNER_IPS           本人の投稿とみなす IP (カンマ区切り)

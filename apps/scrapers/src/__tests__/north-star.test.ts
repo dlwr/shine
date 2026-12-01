@@ -488,6 +488,14 @@ describe('findUnannouncedMonthlyLinks', () => {
 describe('formatNorthStarReport', () => {
   const now = new Date('2026-09-05T12:00:00+09:00');
 
+  it('見出しで北極星と名乗る', () => {
+    const {content} = formatNorthStarReport([], now);
+
+    expect(content.split('\n', 1)[0]).toBe(
+      '北極星（今月の1本に他人が付けたリンク）: 2026-09-05 時点',
+    );
+  });
+
   it('他人のリンクが付いた月の数を出す', () => {
     const {content} = formatNorthStarReport(
       [

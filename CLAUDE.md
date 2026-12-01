@@ -6,15 +6,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 SHINE is a comprehensive movie database project designed to be the world's most organized movie database. It collects and organizes movie information, awards, nominations, and multilingual translations. The project is built on Cloudflare Workers with Cloudflare D1 (`shine-main`, moved from Turso on 2026-09-25).
 
-## 価値と北極星（2026-10-27 に変更）
+## 価値と北極星（2026-12-01 に変更）
 
 SHINE の価値は 3 つ。(1) 観たいときに観る映画が自動で決まる、(2) 同じ映画を同じ月に観る人がいる共時性、(3) 知られていない映画が個人とコミュニティに再発見される。北極星は優先度を付ける物差しの 1 つで、北極星に効かないことを候補から外す理由にしない
 
-- **北極星**: 外から来た人がサイト内で次のページを開いた回数（週）。Cloudflare Web Analytics で国=Japan・bot と `/admin` を除き、リファラが shine-film.com の PV を数える。admin にログインしたことのある端末は beacon を読み込まないので本人は載らない（`lib/web-analytics.ts`）
-- **なぜ変えたか**: 旧北極星「今月の1本に他人が付けたリンク」は 2026-08〜10 の 3 か月とも 0。外からの訪問が週約 26（ほぼ Bing 検索、着地は人物・賞ページ）では共時性の指標は動かないので、まず来た人に 2 ページ目を読ませる段階とした。旧北極星は補助指標として残す
-- **基準と目標**: 2026-10-27 の週で約 10（本人の Android を除いた推定）。2026-12 末に週 30
-- **数え方**: `pnpm scrapers north-star-report`（毎週月曜に GitHub Actions が Discord へ投稿する。survey にも出る）。補助指標の他人のリンクは、URL が `https://scrapbox.io/yuta25/` で始まる投稿を本人、ループバック IP をテストとして除き、前月20日の予告（00:00 JST）以降の分を数える
-- **動かす施策**: 検索の着地先（人物・賞・映画ページ）から次の1本へ進む導線、検索で当たっている賞ページを厚くする、二本立てのような回遊したくなる切り口。今月の1本の仕組み（ホームの帯・bot の月替わり枠・関連リンク欄）は残す
+- **北極星**: 今月の1本に他人が付けたリンクの数（月）。共時性そのものを数える。2026-01〜12 の 12 か月とも 0 で、当面 0 のままになる前提で行き先として置く。日々の優先度は下の 2 本の KPI で付ける
+- **なぜ戻したか**: 2026-10-27 に回遊を北極星にしたが、回遊は途中の指標で目的（共時性）ではない。北極星を目的に戻し、手前を 2 本の KPI で追う形にした（2026-12-01 に本人と決めた）
+- **KPI 1 回遊**: 外から来た人がサイト内で次のページを開いた回数（週）。Cloudflare Web Analytics で国=Japan・bot と `/admin` を除き、リファラが shine-film.com の PV を数える。admin にログインしたことのある端末は beacon を読み込まないので本人は載らない（`lib/web-analytics.ts`）。基準は 2026-10-27 の週で約 10、目標は 2026-12 末に週 30
+- **KPI 2 検索流入**: 検索エンジンからの訪問（週、日本）。リファラが Google・Bing・DuckDuckGo・Yahoo! 検索の訪問を数え、Google は内訳で見る（`web-analytics.ts` の `GOOGLE_HOST`・`OTHER_SEARCH_HOST`）。基準は 2026-12-01 の週で 33（全部 Bing、Google 0）、目標は 2027-03 末に週 60（賞シーズンに倍、という仮置き）。Google は Search Console でも月 1 回見る
+- **3 本目を始める線**: 2 本の KPI はどちらも人を連れてくる・留める側で、リンクを書いてもらう所には触らない。外からの訪問が週 100 を超えたら「来た人を参加（リンク・観た）に変える」施策を始める。それまで今月の1本の仕組み（ホームの帯・bot の月替わり枠・関連リンク欄）は残すだけにする
+- **数え方**: `pnpm scrapers north-star-report`（北極星と KPI を出す。毎週月曜に GitHub Actions が Discord へ投稿する。survey にも出る）。他人のリンクは、URL が `https://scrapbox.io/yuta25/` で始まる投稿を本人、ループバック IP をテストとして除き、前月20日の予告（00:00 JST）以降の分を数える
+- **動かす施策**: 回遊は、検索の着地先（人物・賞・映画ページ）から次の1本へ進む導線と、二本立てのような回遊したくなる切り口。検索流入は、賞ページを厚くすることと、Google 向けの索引を絞ること（下の「Google 向けの索引」。2026-11-30 から最優先で、判定は 2027-03 末）
 - **北極星の外でもやる**: 価値 (1)(3) に効く機能（再発見の切り口・一覧・おすすめ）、見た目と体験の刷新、それ以外の作って面白いもの
 - **保守**: 賞シーズンの速報と誤紐付けの修正。新しい賞は足さない
 - **保留**: オープンデータ公開・技術記事（MCP の公開についての記事 1 本だけは書く。2026-11-19 に解除）、視聴可否の全件バックフィル（選出作は cron が再抽選済み）、`/watched` の称号・ベストテン全体、月ごとの専用ページ
