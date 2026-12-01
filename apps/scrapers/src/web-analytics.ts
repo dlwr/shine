@@ -82,7 +82,7 @@ function trafficQuery(
     accounts(filter: {accountTag: "${credentials.account}"}) {
       rumPageloadEventsAdaptiveGroups(
         limit: ${TRAFFIC_ROW_LIMIT}
-        filter: {siteTag: "${credentials.siteTag}", countryName: "JP", bot: 0, datetime_geq: "${from.toISOString()}", datetime_leq: "${to.toISOString()}"}
+        filter: {siteTag: "${credentials.siteTag}", countryName: "JP", bot: 0, userAgentOS_neq: "Unknown", datetime_geq: "${from.toISOString()}", datetime_leq: "${to.toISOString()}"}
       ) {
         count
         sum {
@@ -227,7 +227,7 @@ export function formatLeadingIndicator(
     .join('、');
 
   return [
-    `KPI（国=Japan・bot と /admin 除外、${tokyoDateTime(window.from)} 〜 ${tokyoDateTime(window.to)} JST）${isSampled(traffic) ? '（値が全部 10 の倍数なのでサンプル推定の可能性がある）' : ''}`,
+    `KPI（国=Japan、bot・OS 不明・/admin を除外、${tokyoDateTime(window.from)} 〜 ${tokyoDateTime(window.to)} JST）${isSampled(traffic) ? '（値が全部 10 の倍数なのでサンプル推定の可能性がある）' : ''}`,
     `回遊（サイト内から次のページを開いた回数）: ${total.onwardPageviews}`,
     `検索流入（検索エンジンからの訪問）: ${total.searchVisits}（うち Google ${total.googleVisits}）`,
     `全体: PV ${total.pageviews} / 訪問 ${total.visits}`,

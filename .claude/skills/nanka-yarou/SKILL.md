@@ -22,7 +22,7 @@ description: 「なんかやろう」「なんかやろうぜ」「何かやろ�
 ## 手順
 
 1. [log.md](log.md) を読む。前回までの候補・済んだもの・測った前提・罠が書いてある
-2. `pnpm scrapers survey` を流す。本番 TTFB・D1 の読み取り量と上位 5 文・北極星・先行指標・大きいファイル・main の GitHub Actions の最新結果が一度に出る。手で curl や wc を並べない
+2. `pnpm scrapers survey` を流す。本番 TTFB・D1 の読み取り量と上位 5 文・北極星・KPI（回遊と検索流入）・大きいファイル・main の GitHub Actions の最新結果が一度に出る。手で curl や wc を並べない
    - `.dev.vars` / `.env` のトークン（D1 proxy・Cloudflare の GraphQL）が無い環境（クラウドのセッションなど）では survey が流せない。そのときは流せなかったと書き、log.md の「残っている候補」と、コードを読んで分かることから出す。測っていない数値を書かない
 3. main の CI が赤ならそれを最優先の候補にする（survey の Actions 欄で見る。`gh run list --branch` は古い run を返すことがある）
 4. 候補は「推し＋理由一言」で短く。締め切りのある候補は先頭に出し、選ばれなくても報告の末尾に一言残す。時期依存の運用タスクは別枠で末尾に添える
