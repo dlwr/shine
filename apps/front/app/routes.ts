@@ -28,7 +28,7 @@ export default [
   route('tonight', 'routes/tonight.tsx'),
   route('double-feature', 'routes/double-feature.tsx'),
   route('connect', 'routes/connect.tsx'),
-  route('shiritori', 'routes/shiritori.tsx'),
+  route('shiritori', 'routes/retired.tsx', {id: 'shiritori'}),
   route('robots.txt', 'routes/robots.tsx'),
   route('developers', 'routes/developers.tsx'),
   route('about', 'routes/about.tsx'),

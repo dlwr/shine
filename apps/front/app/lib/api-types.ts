@@ -48,7 +48,6 @@ import type {
   ConnectPick,
   MovieConnection,
 } from '@shine/api/types/connect';
-import type {ShiritoriChain} from '@shine/api/types/shiritori';
 import type {WatchedRecommendationsResponse} from '@shine/api/types/watched-recommendations';
 import type {YearDetail, YearSummary} from '@shine/api/types/years';
 
@@ -98,7 +97,6 @@ export type DoubleFeatureData = Json<DoubleFeature>;
 export type MovieConnectionData = Json<MovieConnection>;
 export type ConnectPickData = Json<ConnectPick>;
 export type ConnectHopsData = Json<ConnectHops>;
-export type ShiritoriChainData = Json<ShiritoriChain>;
 export type WatchedRecommendationsData = Json<WatchedRecommendationsResponse>;
 
 export type ProminentPersonData = Json<ProminentPerson>;

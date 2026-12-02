@@ -8,7 +8,6 @@ import {migrate} from '@shine/database/testing';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {awardsRoutes} from '../routes/awards';
 import {connectRoutes} from '../routes/connect';
-import {shiritoriRoutes} from '../routes/shiritori';
 import {doubleFeatureRoutes} from '../routes/double-feature';
 import {mcpRoutes} from '../routes/mcp';
 import {moviesRoutes} from '../routes/movies';
@@ -83,7 +82,6 @@ const exercises: Exercise[] = [
     routes: connectRoutes,
     path: '/?from=movie-green&to=movie-gladiator',
   },
-  {name: '映画しりとり', routes: shiritoriRoutes, path: '/'},
   {name: '観た映画チェックのリスト', routes: watchedRoutes, path: '/lists'},
   {
     name: '映画の候補',
