@@ -8,7 +8,6 @@ import {moviesRoutes} from '../routes/movies';
 import {refreshStaleTmdbChecks} from '../services/award-availability-refresh';
 import {AwardsService} from '../services/awards-service';
 import {ConnectService} from '../services/connect-service';
-import {ShiritoriService} from '../services/shiritori-service';
 import {DoubleFeatureService} from '../services/double-feature-service';
 import {MoviesService} from '../services/movies-service';
 import {PeopleService} from '../services/people-service';
@@ -338,10 +337,6 @@ const exercises: Exercise[] = [
   {
     name: '映画の距離のおまかせ',
     run: environment => new ConnectService(environment).pick('2026-09-15'),
-  },
-  {
-    name: '映画しりとりの候補',
-    run: environment => new ShiritoriService(environment).loadIndex(),
   },
   {
     name: 'クイズの出題候補',

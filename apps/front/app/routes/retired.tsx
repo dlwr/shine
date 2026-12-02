@@ -9,6 +9,10 @@ function destination(pathname: string): string {
     return '/monthly';
   }
 
+  if (pathname === '/shiritori') {
+    return '/quiz';
+  }
+
   return '/awards';
 }
 

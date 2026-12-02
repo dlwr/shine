@@ -17,7 +17,6 @@ export const pages = [
   '/tonight',
   '/double-feature',
   '/connect?from=movie-green&to=movie-gladiator&fq=グリーン',
-  '/shiritori',
   '/monthly',
   '/watched',
   '/developers',
