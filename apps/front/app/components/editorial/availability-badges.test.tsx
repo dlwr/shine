@@ -62,6 +62,25 @@ describe('AvailabilityBadges', () => {
     ).toEqual(['Amazon Prime Video 見放題', 'Netflix 見放題']);
   });
 
+  it('Prime Video の追加チャンネルは 1 つのバッジにまとめる', () => {
+    render(
+      <AvailabilityBadges
+        availability={[
+          {
+            source: 'tmdb',
+            detail:
+              'FOD(見放題), FOD Channel Amazon Channel(見放題), Asia Premium Amazon Channel (見放題), Toei Animation Channel  Amazon Channel(見放題)',
+            checkedAt,
+          },
+        ]}
+      />,
+    );
+
+    expect(
+      screen.getAllByText(/見放題$/).map(badge => badge.textContent),
+    ).toEqual(['FOD 見放題', 'Prime Video チャンネル 見放題']);
+  });
+
   it('見放題がない場合はレンタル配信ありバッジを出し、一覧をtitleに入れる', () => {
     render(
       <AvailabilityBadges
