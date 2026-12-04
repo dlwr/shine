@@ -550,6 +550,16 @@ describe('PersonPage', () => {
       expect(screen.queryByRole('heading', {name: /年表/})).toBeNull();
     });
 
+    it('閉じた状態で年代の幅と本数だけを見せる', () => {
+      renderPage({credits: threeCredits});
+
+      const details = timelineOf().querySelector('details')!;
+      expect(details.open).toBe(false);
+      expect(details.querySelector('summary')).toHaveTextContent(
+        '年表 1970年代〜1980年代・3本',
+      );
+    });
+
     it('参加作を10年ごとの帯に並べる', () => {
       renderPage({credits: threeCredits});
 

@@ -85,49 +85,55 @@ export function PersonTimeline({
   yearGroupedSlugs: Set<string>;
 }) {
   const decades = timelineDecades(credits, yearGroupedSlugs);
-  if (decades.flatMap(decade => decade.entries).length < 3) {
+  const entryCount = decades.flatMap(decade => decade.entries).length;
+  if (entryCount < 3) {
     return;
   }
 
+  const span = `${decades[0].decade}年代〜${decades.at(-1)?.decade}年代・${entryCount}本`;
+
   return (
     <section className="mb-8">
-      <h2 className="mb-1 flex flex-wrap items-baseline gap-x-3 font-label text-xs text-ink-muted">
-        <span>年表</span>
-        <span className="text-[10px]">
+      <details>
+        <summary className="cursor-pointer font-label text-xs text-ink-muted">
+          <h2 className="inline">年表</h2>{' '}
+          <span className="text-[10px] tabular-nums">{span}</span>
+        </summary>
+        <p className="mt-2 mb-1 font-label text-[10px] text-ink-muted">
           <HonorMark honor="won" /> 受賞 <HonorMark honor="nominated" />{' '}
           ノミネート
-        </span>
-      </h2>
-      {decades.map(({decade, entries}) => (
-        <div key={decade} className="flex gap-3 py-2 border-t-2 border-ink">
-          <span className="w-16 shrink-0 font-display font-extrabold text-sm leading-tight tabular-nums">
-            {decade}年代
-            <span className="block font-label text-[10px] font-normal text-ink-muted">
-              {entries.length}本
+        </p>
+        {decades.map(({decade, entries}) => (
+          <div key={decade} className="flex gap-3 py-2 border-t-2 border-ink">
+            <span className="w-16 shrink-0 font-display font-extrabold text-sm leading-tight tabular-nums">
+              {decade}年代
+              <span className="block font-label text-[10px] font-normal text-ink-muted">
+                {entries.length}本
+              </span>
             </span>
-          </span>
-          <ul className="flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-1">
-            {entries.map(entry => (
-              <li key={entry.movieUid} className="min-w-0 break-words">
-                <a
-                  href={`/movies/${entry.movieUid}`}
-                  className="text-sm text-ink no-underline">
-                  <span className="font-label text-[10px] text-ink-muted tabular-nums">
-                    {entry.year}
-                  </span>{' '}
-                  {entry.title}
-                  {entry.honor && (
-                    <>
-                      {' '}
-                      <HonorMark honor={entry.honor} />
-                    </>
-                  )}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+            <ul className="flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-1">
+              {entries.map(entry => (
+                <li key={entry.movieUid} className="min-w-0 break-words">
+                  <a
+                    href={`/movies/${entry.movieUid}`}
+                    className="text-sm text-ink no-underline">
+                    <span className="font-label text-[10px] text-ink-muted tabular-nums">
+                      {entry.year}
+                    </span>{' '}
+                    {entry.title}
+                    {entry.honor && (
+                      <>
+                        {' '}
+                        <HonorMark honor={entry.honor} />
+                      </>
+                    )}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </details>
     </section>
   );
 }
