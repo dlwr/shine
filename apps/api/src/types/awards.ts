@@ -123,7 +123,7 @@ export type PersonAwardYearGroup = {
   nominees: PersonAwardNominee[];
 };
 
-/** 最新の回を除いて新しい順に、日本で観られる受賞作を 1 本 */
+/** 最新の回を除いた回ごとの日本で観られる受賞作から、新しい回・中ほど・古い回の 3 本 */
 export type PersonAwardFirstPick = {
   year: number;
   ceremonyNumber: number | undefined;
@@ -143,5 +143,5 @@ export type PersonAwardDetail = {
   description: string;
   grouping: 'person';
   years: PersonAwardYearGroup[];
-  firstPick?: PersonAwardFirstPick;
+  firstPicks?: PersonAwardFirstPick[];
 };

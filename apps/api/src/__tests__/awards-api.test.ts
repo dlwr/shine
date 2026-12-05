@@ -315,7 +315,7 @@ describe('GET /awards/:slug の視聴可否の取り直し', () => {
     await awardsRoutes.request('/palme-dor', {}, environment);
 
     expect(
-      await environment.CACHE_KV!.get('awards:palme-dor:v11'),
+      await environment.CACHE_KV!.get('awards:palme-dor:v12'),
     ).toBeUndefined();
   });
 
@@ -333,7 +333,7 @@ describe('GET /awards/:slug の視聴可否の取り直し', () => {
     await awardsRoutes.request('/palme-dor', {}, environment);
 
     expect(
-      await environment.CACHE_KV!.get('awards:palme-dor:v11'),
+      await environment.CACHE_KV!.get('awards:palme-dor:v12'),
     ).toBeDefined();
   });
 

@@ -91,15 +91,10 @@ export function awardFirstPicks(award: AwardDetailData): FirstPick[] {
   );
 }
 
-export function personAwardFirstPick(
+export function personAwardFirstPicks(
   award: PersonAwardDetailData,
-): FirstPick | undefined {
-  const pick = award.firstPick;
-  if (!pick) {
-    return undefined;
-  }
-
-  return {
+): FirstPick[] {
+  return (award.firstPicks ?? []).map(pick => ({
     label: pick.ceremonyNumber
       ? `第${pick.ceremonyNumber}回`
       : String(pick.year),
@@ -110,5 +105,5 @@ export function personAwardFirstPick(
       year: pick.movie.movieYear,
       posterUrl: pick.movie.posterUrl,
     },
-  };
+  }));
 }

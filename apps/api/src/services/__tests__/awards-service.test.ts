@@ -1124,22 +1124,69 @@ describe('PersonAwardsService.getPersonAwardBySlug', () => {
 
     const result = await service.getPersonAwardBySlug('japan-academy-director');
 
-    expect(result?.firstPick).toEqual({
-      year: 1990,
-      ceremonyNumber: 13,
-      personName: '巨匠',
-      movie: {
-        uid: 'movie-b',
-        title: '映画B',
-        movieYear: 1989,
-        posterUrl: 'https://example.com/b.jpg',
+    expect(result?.firstPicks).toEqual([
+      {
+        year: 1990,
+        ceremonyNumber: 13,
+        personName: '巨匠',
+        movie: {
+          uid: 'movie-b',
+          title: '映画B',
+          movieYear: 1989,
+          posterUrl: 'https://example.com/b.jpg',
+        },
       },
-    });
+    ]);
+  });
+
+  it('まず観るなら は回ごとに 1 本、新しい回・中ほど・古い回の 3 本を選ぶ', async () => {
+    const older = [1980, 1983, 1986];
+    await database.insert(awardCeremonies).values(
+      older.map(year => ({
+        uid: `ceremony-jaa-${year}`,
+        organizationUid: 'org-jaa',
+        year,
+        ceremonyNumber: year - 1977,
+      })),
+    );
+    for (const year of older) {
+      await seedMovie(database, `movie-${year}`, `Movie ${year}`, {
+        year: year - 1,
+        jaTitle: `映画${year}`,
+      });
+    }
+
+    await database.insert(nominations).values(
+      older.map(year => ({
+        movieUid: `movie-${year}`,
+        ceremonyUid: `ceremony-jaa-${year}`,
+        categoryUid: 'cat-jaa-director',
+        personUid: 'person-master',
+        isWinner: 1,
+      })),
+    );
+    await database.insert(movieAvailabilityChecks).values(
+      ['movie-a', 'movie-b', ...older.map(year => `movie-${year}`)].map(
+        movieUid => ({
+          movieUid,
+          source: 'unext' as const,
+          status: 'ok' as const,
+          checkedAt: 1,
+        }),
+      ),
+    );
+
+    const result = await service.getPersonAwardBySlug('japan-academy-director');
+
+    expect(result?.firstPicks?.map(pick => pick.year)).toEqual([
+      1990, 1983, 1980,
+    ]);
+    expect(result?.firstPicks?.[0]?.movie.uid).toBe('movie-a');
   });
 
   it('観られる受賞作が無ければ まず観るなら を返さない', async () => {
     const result = await service.getPersonAwardBySlug('japan-academy-director');
-    expect(result).not.toHaveProperty('firstPick');
+    expect(result).not.toHaveProperty('firstPicks');
   });
 
   it('受賞者の対象作に視聴手段を付ける', async () => {

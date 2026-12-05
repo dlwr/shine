@@ -28,7 +28,7 @@ import {loadApiJson, tryApiJson} from '@/lib/api';
 import type {AwardsListData} from '@/lib/api-types';
 import {nextAwards, type NextAwards} from '@/lib/next-awards';
 import {NextAwardsSection} from '@/components/editorial/next-awards-section';
-import {awardFirstPicks, personAwardFirstPick} from '@/lib/first-pick';
+import {awardFirstPicks, personAwardFirstPicks} from '@/lib/first-pick';
 import {awardRegulars} from '@/lib/award-regulars';
 import {AwardRegularsSection} from '@/components/editorial/award-regulars-section';
 
@@ -94,13 +94,9 @@ export default function AwardDetailPage({loaderData}: Route.ComponentProps) {
   const locale = 'ja';
   const heading = awardHeading(award);
   const leadText = awardLeadText(award);
-  const personPick =
-    award.grouping === 'person' ? personAwardFirstPick(award) : undefined;
   const firstPicks =
     award.grouping === 'person'
-      ? personPick
-        ? [personPick]
-        : []
+      ? personAwardFirstPicks(award)
       : awardFirstPicks(shownAward as typeof award);
 
   return (

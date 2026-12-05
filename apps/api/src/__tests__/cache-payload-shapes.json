@@ -43,7 +43,7 @@
     "data.organization",
     "data.slug"
   ],
-  "awards:academy-best-picture:v11": [
+  "awards:academy-best-picture:v12": [
     "cachedAt",
     "data.availabilitySummary.rentalOnly",
     "data.availabilitySummary.total",
@@ -69,7 +69,7 @@
     "data.years[].movies[].uid",
     "data.years[].year"
   ],
-  "awards:academy-director:v11": [
+  "awards:academy-director:v12": [
     "cachedAt",
     "data.description",
     "data.grouping",
