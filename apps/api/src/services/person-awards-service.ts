@@ -21,6 +21,20 @@ import {
   type MovieAvailability,
 } from './watchable-availability';
 
+const FIRST_PICK_COUNT = 3;
+
+function spreadPicks<T>(candidates: T[], count: number): T[] {
+  if (candidates.length <= count) {
+    return candidates;
+  }
+
+  const last = candidates.length - 1;
+  return Array.from(
+    {length: count},
+    (_, index) => candidates[Math.round((index * last) / (count - 1))]!,
+  );
+}
+
 export class PersonAwardsService extends BaseService {
   async getPersonAwardBySlug(
     slug: string,
@@ -125,7 +139,7 @@ export class PersonAwardsService extends BaseService {
       this.database,
       [...new Set(winnerMovies.map(movie => movie.uid))],
     );
-    const firstPick = await this.findFirstPick(years, availabilityByMovie);
+    const firstPicks = await this.findFirstPicks(years, availabilityByMovie);
     for (const movie of winnerMovies) {
       const availability = availabilityByMovie.get(movie.uid);
       movie.availabilityStatus = availability?.status ?? 'unchecked';
@@ -145,42 +159,55 @@ export class PersonAwardsService extends BaseService {
       description: definition.description,
       grouping: 'person',
       years,
-      ...(firstPick && {firstPick}),
+      ...(firstPicks.length > 0 && {firstPicks}),
     };
   }
 
-  private async findFirstPick(
+  private async findFirstPicks(
     years: PersonAwardYearGroup[],
     availabilityByMovie: Map<string, MovieAvailability>,
-  ): Promise<PersonAwardFirstPick | undefined> {
-    const candidates = years
-      .slice(1)
-      .flatMap(group =>
-        group.nominees
-          .filter(nominee => nominee.isWinner)
-          .flatMap(nominee =>
-            nominee.movies.map(movie => ({group, nominee, movie})),
-          ),
-      );
-    const pick = candidates.find(
-      candidate =>
-        availabilityStatusOf(availabilityByMovie, candidate.movie.uid) ===
-        'watchable',
-    );
-    if (!pick) {
-      return undefined;
+  ): Promise<PersonAwardFirstPick[]> {
+    const candidates = [];
+    for (const group of years.slice(1)) {
+      const pick = group.nominees
+        .filter(nominee => nominee.isWinner)
+        .flatMap(nominee => nominee.movies.map(movie => ({nominee, movie})))
+        .find(
+          ({movie}) =>
+            availabilityStatusOf(availabilityByMovie, movie.uid) ===
+            'watchable',
+        );
+      if (pick) {
+        candidates.push({group, ...pick});
+      }
     }
 
-    const [poster] = await this.database
-      .select({posterUrl: localizedPosterUrl('ja')})
-      .from(movies)
-      .where(eq(movies.uid, pick.movie.uid));
+    const picks = spreadPicks(candidates, FIRST_PICK_COUNT);
+    if (picks.length === 0) {
+      return [];
+    }
 
-    return {
+    const posters = await this.database
+      .select({uid: movies.uid, posterUrl: localizedPosterUrl('ja')})
+      .from(movies)
+      .where(
+        inArray(
+          movies.uid,
+          picks.map(pick => pick.movie.uid),
+        ),
+      );
+    const posterByMovie = new Map(
+      posters.map(poster => [poster.uid, poster.posterUrl]),
+    );
+
+    return picks.map(pick => ({
       year: pick.group.year,
       ceremonyNumber: pick.group.ceremonyNumber,
       personName: pick.nominee.name,
-      movie: {...pick.movie, posterUrl: poster?.posterUrl ?? undefined},
-    };
+      movie: {
+        ...pick.movie,
+        posterUrl: posterByMovie.get(pick.movie.uid) ?? undefined,
+      },
+    }));
   }
 }

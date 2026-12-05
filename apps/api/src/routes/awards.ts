@@ -56,7 +56,7 @@ awardsRoutes.get('/', async c => {
   });
 });
 
-const awardDetailKey = (slug: string) => `awards:${slug}:v11`;
+const awardDetailKey = (slug: string) => `awards:${slug}:v12`;
 
 const REFRESH_ATTEMPT_INTERVAL = 600;
 

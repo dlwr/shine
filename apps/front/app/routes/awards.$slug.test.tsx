@@ -931,12 +931,14 @@ describe('Person award page', () => {
           cast<LoaderData>({
             award: {
               ...mockPersonAward,
-              firstPick: {
-                year: 1990,
-                ceremonyNumber: 13,
-                personName: '巨匠',
-                movie: {uid: 'movie-b', title: '映画B', movieYear: 1989},
-              },
+              firstPicks: [
+                {
+                  year: 1990,
+                  ceremonyNumber: 13,
+                  personName: '巨匠',
+                  movie: {uid: 'movie-b', title: '映画B', movieYear: 1989},
+                },
+              ],
             },
             locale: 'ja',
           }),
