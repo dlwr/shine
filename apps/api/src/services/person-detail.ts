@@ -139,6 +139,10 @@ export async function loadPersonDetail(
       availabilityByMovie,
       credit.movieUid,
     );
+    const watchable = availabilityByMovie.get(credit.movieUid)?.watchable;
+    if (watchable?.length) {
+      credit.availability = watchable;
+    }
   }
 
   return {

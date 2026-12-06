@@ -148,6 +148,42 @@ describe('PersonPage', () => {
     expect(screen.getByText('日本で観られない')).toBeInTheDocument();
   });
 
+  it('日本で観られる参加作に配信サービスを出す', () => {
+    renderPage({
+      credits: [
+        {
+          ...plainCredit('movie-a'),
+          availabilityStatus: 'watchable',
+          availability: [
+            {
+              source: 'tmdb',
+              detail: 'Netflix(見放題)',
+              checkedAt: 1_700_000_000,
+            },
+          ],
+        },
+      ],
+    });
+
+    expect(screen.getByText('Netflix 見放題')).toBeInTheDocument();
+  });
+
+  it('宅配レンタルだけの参加作は印を重ねず札を 1 つ出す', () => {
+    renderPage({
+      credits: [
+        {
+          ...plainCredit('movie-a'),
+          availabilityStatus: 'rental_only',
+          availability: [
+            {source: 'discas', detail: undefined, checkedAt: 1_700_000_000},
+          ],
+        },
+      ],
+    });
+
+    expect(screen.getAllByText('宅配レンタルのみ・要確認')).toHaveLength(1);
+  });
+
   it('人物名を見出しに出す', () => {
     renderPage();
 

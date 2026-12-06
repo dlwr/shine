@@ -1,4 +1,8 @@
-import type {JapanAvailabilityStatus, Pagination} from './common';
+import type {
+  JapanAvailabilityStatus,
+  Pagination,
+  WatchableAvailability,
+} from './common';
 
 type PersonAwardTag = {
   slug: string;
@@ -37,6 +41,7 @@ export type PersonDetail = {
     awards: PersonAwardTag[];
     personAwards: PersonalAward[];
     availabilityStatus: JapanAvailabilityStatus;
+    availability?: WatchableAvailability[];
   }>;
   awards: PersonAwardLegend[];
   collaborators: Array<{

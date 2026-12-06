@@ -6,6 +6,7 @@ import {getDatabase, type Environment} from '@shine/database';
 import {awardCategories} from '@shine/database/schema/award-categories';
 import {awardCeremonies} from '@shine/database/schema/award-ceremonies';
 import {awardOrganizations} from '@shine/database/schema/award-organizations';
+import {movieAvailabilityChecks} from '@shine/database/schema/movie-availability-checks';
 import {movieCredits} from '@shine/database/schema/movie-credits';
 import {nominations} from '@shine/database/schema/nominations';
 import {movies} from '@shine/database/schema/movies';
@@ -23,7 +24,12 @@ const migrationsFolder = path.resolve(
 
 type PersonResponse = {
   name: string;
-  credits: Array<{title: string; job?: string}>;
+  credits: Array<{
+    title: string;
+    job?: string;
+    availabilityStatus: string;
+    availability?: Array<{source: string; detail?: string}>;
+  }>;
 };
 
 async function createTestEnvironment(): Promise<Environment> {
@@ -75,6 +81,38 @@ describe('GET /people/:id', () => {
     const body = (await response.json()) as PersonResponse;
     expect(body.name).toBe('黒澤明');
     expect(body.credits.map(credit => credit.title)).toEqual(['乱']);
+  });
+
+  it('日本で観られる参加作に配信の確認結果を付ける', async () => {
+    await getDatabase(environment).insert(movieAvailabilityChecks).values({
+      movieUid: 'movie-ran',
+      source: 'tmdb',
+      status: 'ok',
+      detail: 'Netflix(見放題)',
+    });
+
+    const response = await peopleRoutes.request(
+      '/2c5d7e1a-6f3b-4a8c-9d0e-1f2a3b4c5d6e',
+      {},
+      environment,
+    );
+
+    const body = (await response.json()) as PersonResponse;
+    expect(body.credits[0].availabilityStatus).toBe('watchable');
+    expect(body.credits[0].availability).toMatchObject([
+      {source: 'tmdb', detail: 'Netflix(見放題)'},
+    ]);
+  });
+
+  it('確認結果の無い参加作には配信を付けない', async () => {
+    const response = await peopleRoutes.request(
+      '/2c5d7e1a-6f3b-4a8c-9d0e-1f2a3b4c5d6e',
+      {},
+      environment,
+    );
+
+    const body = (await response.json()) as PersonResponse;
+    expect(body.credits[0].availability).toBeUndefined();
   });
 
   it('7日間キャッシュする', async () => {
