@@ -253,7 +253,7 @@
     "data.people[].uid",
     "data.people[].wonCount"
   ],
-  "person:11111111-1111-4111-8111-111111111111:ja:v8": [
+  "person:11111111-1111-4111-8111-111111111111:ja:v9": [
     "cachedAt",
     "data.awards[].grouping",
     "data.awards[].name",
@@ -262,6 +262,9 @@
     "data.awards[].slug",
     "data.collaborators[] 空",
     "data.credits[].availabilityStatus",
+    "data.credits[].availability[].checkedAt",
+    "data.credits[].availability[].detail",
+    "data.credits[].availability[].source",
     "data.credits[].awards[].isWinner",
     "data.credits[].awards[].slug",
     "data.credits[].jobs[]",
@@ -278,7 +281,7 @@
     "data.originalName",
     "data.uid"
   ],
-  "person:33333333-3333-4333-8333-333333333333:ja:v8": [
+  "person:33333333-3333-4333-8333-333333333333:ja:v9": [
     "cachedAt",
     "data.awards[].grouping",
     "data.awards[].name",
@@ -290,6 +293,9 @@
     "data.collaborators[].sharedMovieCount",
     "data.collaborators[].uid",
     "data.credits[].availabilityStatus",
+    "data.credits[].availability[].checkedAt",
+    "data.credits[].availability[].detail",
+    "data.credits[].availability[].source",
     "data.credits[].awards[].isWinner",
     "data.credits[].awards[].slug",
     "data.credits[].character",
