@@ -1,5 +1,5 @@
 import {describe, expect, it} from 'vitest';
-import {nextAwards} from './next-awards';
+import {nextAwards, organizationCategories} from './next-awards';
 import type {AwardSummaryData} from './api-types';
 
 const award = (
@@ -86,5 +86,22 @@ describe('nextAwards', () => {
       sameOrganization: [],
       otherOrganizations: [],
     });
+  });
+});
+
+describe('organizationCategories', () => {
+  it('同じ団体の部門を今の部門も含めて一覧の順に出す', () => {
+    expect(
+      slugs(organizationCategories('japan-academy-lead-actor', awards)),
+    ).toEqual([
+      'japan-academy-best-picture',
+      'japan-academy-director',
+      'japan-academy-lead-actor',
+    ]);
+  });
+
+  it('部門が1つしかない賞と知らない賞では出さない', () => {
+    expect(organizationCategories('1001-movies', awards)).toEqual([]);
+    expect(organizationCategories('unknown', awards)).toEqual([]);
   });
 });

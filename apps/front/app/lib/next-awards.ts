@@ -34,6 +34,21 @@ function personCategoryOf(slug: string): string | undefined {
   return PERSON_CATEGORY_SUFFIXES.find(suffix => slug.endsWith(suffix));
 }
 
+export function organizationCategories(
+  slug: string,
+  awards: AwardSummaryData[],
+): AwardSummaryData[] {
+  const current = awards.find(award => award.slug === slug);
+  if (!current) {
+    return [];
+  }
+
+  const categories = awards.filter(
+    award => award.organization === current.organization,
+  );
+  return categories.length > 1 ? categories : [];
+}
+
 export function nextAwards(
   slug: string,
   awards: AwardSummaryData[],
