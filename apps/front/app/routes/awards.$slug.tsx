@@ -25,9 +25,14 @@ import {
   findServiceFilter,
 } from '@/lib/award-service-filter';
 import {loadApiJson, tryApiJson} from '@/lib/api';
-import type {AwardsListData} from '@/lib/api-types';
-import {nextAwards, type NextAwards} from '@/lib/next-awards';
+import type {AwardSummaryData, AwardsListData} from '@/lib/api-types';
+import {
+  nextAwards,
+  organizationCategories,
+  type NextAwards,
+} from '@/lib/next-awards';
 import {NextAwardsSection} from '@/components/editorial/next-awards-section';
+import {AwardCategoryNav} from '@/components/editorial/award-category-nav';
 import {awardFirstPicks, personAwardFirstPicks} from '@/lib/first-pick';
 import {awardRegulars} from '@/lib/award-regulars';
 import {AwardRegularsSection} from '@/components/editorial/award-regulars-section';
@@ -73,6 +78,7 @@ export async function loader({context, request, params}: Route.LoaderArgs) {
     award,
     locale,
     nextAwards: nextAwards(params.slug, list?.awards ?? []),
+    categories: organizationCategories(params.slug, list?.awards ?? []),
     service: findServiceFilter(searchParams.get('service'))?.slug,
   };
 }
@@ -81,10 +87,12 @@ export default function AwardDetailPage({loaderData}: Route.ComponentProps) {
   const {
     award,
     nextAwards: next,
+    categories,
     service,
   } = loaderData as {
     award: AwardPageData;
     nextAwards?: NextAwards;
+    categories?: AwardSummaryData[];
     service?: string;
   };
   const shownAward =
@@ -116,6 +124,9 @@ export default function AwardDetailPage({loaderData}: Route.ComponentProps) {
         <p className="font-label text-xs text-ink-muted mb-4">
           {awardSummaryLine(award)}
         </p>
+        {categories && categories.length > 0 && (
+          <AwardCategoryNav categories={categories} current={award.slug} />
+        )}
         {leadText && <p className="mb-4 text-sm leading-relaxed">{leadText}</p>}
         {award.grouping === 'person' ? (
           <AvailabilityCheckedNote
@@ -161,7 +172,15 @@ export default function AwardDetailPage({loaderData}: Route.ComponentProps) {
           <AwardBody award={shownAward} />
         )}
 
-        {next && <NextAwardsSection next={next} />}
+        {next && (
+          <NextAwardsSection
+            next={
+              categories && categories.length > 0
+                ? {...next, sameOrganization: []}
+                : next
+            }
+          />
+        )}
 
         <SiteFooter locale={locale} />
       </div>

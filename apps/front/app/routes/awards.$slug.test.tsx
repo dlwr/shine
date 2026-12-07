@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom';
-import {render, screen} from '@testing-library/react';
+import {render, screen, within} from '@testing-library/react';
 import {beforeEach, describe, expect, it, vi} from 'vitest';
 import AwardDetailPage, {loader, meta} from './awards.$slug';
 import type {Route} from './+types/awards.$slug';
@@ -95,6 +95,17 @@ const createComponentProperties = (
     matches: [],
   });
 
+const category = (slug: string, name: string) => ({
+  slug,
+  name,
+  organization: 'カンヌ国際映画祭',
+  description: '',
+  grouping: 'year' as const,
+  movieCount: 1,
+  firstYear: 2000,
+  lastYear: 2026,
+});
+
 const summary = (slug: string, organization: string) => ({
   slug,
   name: slug,
@@ -161,6 +172,7 @@ describe('Award detail page', () => {
         award: mockAwardDetail,
         locale: 'ja',
         nextAwards: {sameOrganization: [], otherOrganizations: []},
+        categories: [],
       });
     });
 
@@ -289,6 +301,38 @@ describe('Award detail page', () => {
       expect(
         screen.getByRole('link', {name: 'アカデミー賞 作品賞'}),
       ).toHaveAttribute('href', '/awards/academy-best-picture');
+    });
+
+    it('同じ賞の部門を見出しの下に並べ、下の「次に見る賞」には重ねない', () => {
+      render(
+        <AwardDetailPage
+          {...createComponentProperties(
+            cast<LoaderData>({
+              award: mockAwardDetail,
+              locale: 'ja',
+              categories: [
+                category(mockAwardDetail.slug, 'パルム・ドール'),
+                category('cannes-grand-prix', 'グランプリ'),
+              ],
+              nextAwards: {
+                sameOrganization: [category('cannes-grand-prix', 'グランプリ')],
+                otherOrganizations: [],
+              },
+            }),
+          )}
+        />,
+      );
+
+      const nav = screen.getByRole('navigation', {name: '同じ賞の部門'});
+      expect(
+        within(nav).getByRole('link', {name: 'グランプリ'}),
+      ).toHaveAttribute('href', '/awards/cannes-grand-prix');
+      expect(within(nav).getByText('パルム・ドール')).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      expect(screen.getAllByRole('link', {name: 'グランプリ'})).toHaveLength(1);
+      expect(screen.queryByText('同じ賞の他の部門')).not.toBeInTheDocument();
     });
 
     it('最新の受賞作を書いた導入文を出す', () => {
