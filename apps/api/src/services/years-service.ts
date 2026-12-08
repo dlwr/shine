@@ -161,6 +161,10 @@ export class YearsService extends BaseService {
         availabilityByMovie,
         movie.uid,
       );
+      const watchable = availabilityByMovie.get(movie.uid)?.watchable;
+      if (movie.isWinner && watchable?.length) {
+        movie.availability = watchable;
+      }
     }
 
     const presentSlugs = new Set(

@@ -1,4 +1,8 @@
-import type {JapanAvailabilityStatus, JapanAvailabilitySummary} from './common';
+import type {
+  JapanAvailabilityStatus,
+  JapanAvailabilitySummary,
+  WatchableAvailability,
+} from './common';
 
 export type YearSummary = {
   year: number;
@@ -12,6 +16,7 @@ export type YearMovie = {
   posterUrl: string | undefined;
   isWinner: boolean;
   availabilityStatus: JapanAvailabilityStatus;
+  availability?: WatchableAvailability[];
   awards: Array<{slug: string; isWinner: boolean}>;
 };
 
