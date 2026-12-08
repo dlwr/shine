@@ -231,4 +231,30 @@ describe('YearsService 日本で観られるか', () => {
       ['movie-unwatchable', 'unwatchable'],
     ]);
   });
+
+  it('観られる受賞作に配信の確認結果を付ける', async () => {
+    const detail = await new YearsService(environment).getYear(1980, [1980]);
+
+    expect(
+      detail?.movies.find(movie => movie.uid === 'movie-palme')?.availability,
+    ).toMatchObject([{source: 'tmdb', detail: 'U-NEXT(見放題)'}]);
+  });
+
+  it('受賞していない映画には配信を付けない', async () => {
+    await getDatabase(environment).insert(movieAvailabilityChecks).values({
+      movieUid: 'movie-unwatchable',
+      source: 'tmdb',
+      status: 'ok',
+      detail: 'Netflix(見放題)',
+      checkedAt: 1_700_000_001,
+    });
+
+    const detail = await new YearsService(environment).getYear(1980, [1980]);
+
+    const nominee = detail?.movies.find(
+      movie => movie.uid === 'movie-unwatchable',
+    );
+    expect(nominee?.availabilityStatus).toBe('watchable');
+    expect(nominee?.availability).toBeUndefined();
+  });
 });

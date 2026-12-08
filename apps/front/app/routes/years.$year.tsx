@@ -1,4 +1,5 @@
 import type {Route} from './+types/years.$year';
+import {AvailabilityBadges} from '@/components/editorial/availability-badges';
 import {AvailabilityStatusMark} from '@/components/editorial/availability-status-mark';
 import {
   AvailabilitySummaryLine,
@@ -96,6 +97,7 @@ function MovieRow({
   const title = movie.title ?? 'Unknown Title';
 
   if (movie.isWinner) {
+    const isRentalOnly = movie.availabilityStatus === 'rental_only';
     return (
       <a
         href={`/movies/${movie.uid}`}
@@ -111,10 +113,17 @@ function MovieRow({
             {title}
           </span>
           <AwardTags tags={movie.awards} legend={awards} />
-          <AvailabilityStatusMark
-            status={movie.availabilityStatus}
-            className="self-start"
+          <AvailabilityBadges
+            availability={movie.availability}
+            showCheckedDate={false}
+            isRentalOnly={isRentalOnly}
           />
+          {!(isRentalOnly && movie.availability?.length) && (
+            <AvailabilityStatusMark
+              status={movie.availabilityStatus}
+              className="self-start"
+            />
+          )}
         </span>
       </a>
     );

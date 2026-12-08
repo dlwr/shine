@@ -246,6 +246,62 @@ describe('Year page', () => {
       expect(screen.getAllByText('日本で観られない')).toHaveLength(2);
     });
 
+    it('観られる受賞作の行に配信サービスを出す', () => {
+      render(
+        <YearPage
+          {...createComponentProperties(
+            cast<LoaderData>({
+              detail: {
+                ...mockYear,
+                movies: [
+                  {
+                    ...mockYear.movies[1],
+                    availabilityStatus: 'watchable',
+                    availability: [
+                      {
+                        source: 'tmdb',
+                        detail: 'Netflix(見放題)',
+                        checkedAt: 1_700_000_000,
+                      },
+                    ],
+                  },
+                ],
+              },
+              locale: 'ja',
+            }),
+          )}
+        />,
+      );
+
+      expect(screen.getByText('Netflix 見放題')).toBeInTheDocument();
+    });
+
+    it('宅配レンタルだけの受賞作は印を重ねず札を 1 つ出す', () => {
+      render(
+        <YearPage
+          {...createComponentProperties(
+            cast<LoaderData>({
+              detail: {
+                ...mockYear,
+                movies: [
+                  {
+                    ...mockYear.movies[1],
+                    availabilityStatus: 'rental_only',
+                    availability: [
+                      {source: 'discas', checkedAt: 1_700_000_000},
+                    ],
+                  },
+                ],
+              },
+              locale: 'ja',
+            }),
+          )}
+        />,
+      );
+
+      expect(screen.getAllByText('宅配レンタルのみ・要確認')).toHaveLength(1);
+    });
+
     it('前年へのリンクを表示し、次年がなければ出さない', () => {
       render(
         <YearPage

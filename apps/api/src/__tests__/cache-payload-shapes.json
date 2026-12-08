@@ -477,7 +477,7 @@
     "data.lists[].slug",
     "data.lists[].uids[]"
   ],
-  "years:1999:v4": [
+  "years:1999:v5": [
     "cachedAt",
     "data.availabilitySummary.rentalOnly",
     "data.availabilitySummary.total",
@@ -489,6 +489,9 @@
     "data.awards[].shortLabel",
     "data.awards[].slug",
     "data.movies[].availabilityStatus",
+    "data.movies[].availability[].checkedAt",
+    "data.movies[].availability[].detail",
+    "data.movies[].availability[].source",
     "data.movies[].awards[].isWinner",
     "data.movies[].awards[].slug",
     "data.movies[].isWinner",
