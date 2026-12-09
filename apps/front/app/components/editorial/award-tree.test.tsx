@@ -172,6 +172,12 @@ describe('AwardTree', () => {
     expect(screen.getByText('5位')).toBeInTheDocument();
   });
 
+  it('ベスト・テンの順位はノミネートでなく選出と出す', () => {
+    render(<AwardTree nominations={japaneseNoms} />);
+    expect(screen.getByText('選出')).toBeInTheDocument();
+    expect(screen.queryByText('ノミネート')).not.toBeInTheDocument();
+  });
+
   it('slugがない組織のヘッダはリンクしない', () => {
     render(
       <AwardTree

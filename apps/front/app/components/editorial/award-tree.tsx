@@ -15,9 +15,16 @@ export type AwardNomination = {
   };
 };
 
+export const RANK_MENTION_PATTERN = /^(\d+位|次点)$/;
+
 export function isListSelection(nomination: {
+  specialMention?: string;
   organization: {slug?: string; hasYearPages?: boolean};
 }): boolean {
+  if (RANK_MENTION_PATTERN.test(nomination.specialMention ?? '')) {
+    return true;
+  }
+
   return (
     Boolean(nomination.organization.slug) &&
     !nomination.organization.hasYearPages

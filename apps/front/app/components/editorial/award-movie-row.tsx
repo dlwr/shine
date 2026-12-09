@@ -1,3 +1,4 @@
+import {RANK_MENTION_PATTERN} from '@/components/editorial/award-tree';
 import {AvailabilityBadges} from '@/components/editorial/availability-badges';
 import {AvailabilityStatusMark} from '@/components/editorial/availability-status-mark';
 import {PosterFrame} from '@/components/editorial/poster-frame';
@@ -19,8 +20,6 @@ function Note({text}: {text: string}) {
   );
 }
 
-const RANK_PATTERN = /^(\d+位|次点)$/;
-
 export function AwardMovieRow({
   movie,
   isCompact = false,
@@ -31,7 +30,7 @@ export function AwardMovieRow({
   showUnwatchableMark?: boolean;
 }) {
   const title = movie.title ?? 'Unknown Title';
-  const isRanked = RANK_PATTERN.test(movie.specialMention ?? '');
+  const isRanked = RANK_MENTION_PATTERN.test(movie.specialMention ?? '');
   const rank = isRanked ? movie.specialMention : undefined;
   const note = isRanked ? undefined : movie.specialMention;
   const isRentalOnly = movie.availabilityStatus === 'rental_only';
