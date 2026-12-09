@@ -828,6 +828,48 @@ describe('MovieDetail Component', () => {
       ).toHaveAttribute('href', '#awards');
     });
 
+    it('ベスト・テンの順位は選出として数える', () => {
+      const loaderData = createLoaderData({
+        movieDetail: {
+          ...mockMovieDetail,
+          nominations: [
+            ...mockMovieDetail.nominations,
+            {
+              uid: 'nom-4',
+              isWinner: false,
+              specialMention: '5位',
+              category: {uid: 'cat-4', name: 'Best Foreign Film'},
+              ceremony: {uid: 'cer-4', number: undefined, year: 2019},
+              organization: {
+                uid: 'org-4',
+                name: 'Kinema Junpo',
+                shortName: undefined,
+                slug: 'kinema-junpo-foreign',
+                hasYearPages: true,
+              },
+            },
+          ],
+        },
+        relatedMovies: Promise.resolve([]),
+      });
+      const parameters = createParameters('movie-123');
+
+      render(
+        <MovieDetail
+          loaderData={loaderData}
+          actionData={createActionData()}
+          params={parameters}
+          matches={createMatches(loaderData, parameters)}
+        />,
+      );
+
+      expect(
+        screen.getByRole('link', {
+          name: 'カンヌ国際映画祭・アカデミー賞・Kinema Junpo\u{3000}受賞 1・ノミネート 1・選出 1',
+        }),
+      ).toHaveAttribute('href', '#awards');
+    });
+
     it('リスト型の賞への選出はノミネートと分けて数える', () => {
       const loaderData = createLoaderData({
         movieDetail: {
