@@ -48,6 +48,15 @@ describe('PersonAwardYearSection', () => {
     );
   });
 
+  it('受賞者と候補の名前に下線を引いて人物ページへのリンクと分かるようにする', () => {
+    render(<PersonAwardYearSection group={group} />);
+
+    expect(screen.getByRole('link', {name: '草彅剛'})).toHaveClass('underline');
+    expect(screen.getByRole('link', {name: '二宮和也'})).toHaveClass(
+      'underline',
+    );
+  });
+
   it('候補が受賞者だけなら一覧を出さない', () => {
     render(
       <PersonAwardYearSection
