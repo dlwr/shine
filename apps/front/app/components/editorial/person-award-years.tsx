@@ -62,7 +62,7 @@ function WinnerRow({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <a
           href={`/people/${nominee.uid}`}
-          className="font-display text-base font-extrabold leading-tight text-ink no-underline md:text-lg">
+          className="self-start font-display text-base font-extrabold leading-tight text-ink underline underline-offset-4 md:text-lg">
           {nominee.name}
         </a>
         {nominee.originalName !== nominee.name && (
@@ -86,7 +86,7 @@ function NomineeItem({nominee}: {nominee: PersonAwardNomineeData}) {
     <li className="flex max-w-full flex-wrap items-baseline gap-x-2">
       <a
         href={`/people/${nominee.uid}`}
-        className="shrink-0 font-label text-sm leading-tight text-ink no-underline">
+        className="shrink-0 font-label text-sm leading-tight text-ink underline underline-offset-2">
         {nominee.name}
       </a>
       {nominee.originalName !== nominee.name && (
