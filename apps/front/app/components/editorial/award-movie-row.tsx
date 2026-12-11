@@ -24,10 +24,12 @@ export function AwardMovieRow({
   movie,
   isCompact = false,
   showUnwatchableMark = true,
+  showsWinnerMark = true,
 }: {
   movie: AwardMovieEntryData;
   isCompact?: boolean;
   showUnwatchableMark?: boolean;
+  showsWinnerMark?: boolean;
 }) {
   const title = movie.title ?? 'Unknown Title';
   const isRanked = RANK_MENTION_PATTERN.test(movie.specialMention ?? '');
@@ -66,7 +68,7 @@ export function AwardMovieRow({
             <AvailabilityStatusMark status={markStatus} className="mt-1.5" />
           )}
         </div>
-        {!rank && (
+        {!rank && showsWinnerMark && (
           <span className="shrink-0 border border-brand px-1.5 py-0.5 font-display text-xs leading-none text-brand">
             受賞
           </span>

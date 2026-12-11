@@ -299,10 +299,31 @@ describe('Award year page', () => {
       expect(screen.getByText('2位')).toBeInTheDocument();
     });
 
+    it('受賞作のほかに出品作が無い回は受賞の札を出さない', () => {
+      const award = {
+        ...mockAwardYear,
+        movies: [mockAwardYear.movies[0]],
+      };
+
+      render(
+        <AwardYearPage
+          {...createComponentProperties(
+            cast<LoaderData>({award, locale: 'ja'}),
+          )}
+        />,
+      );
+
+      expect(screen.getByText('落下の解剖学')).toBeInTheDocument();
+      expect(screen.queryByText('受賞')).not.toBeInTheDocument();
+    });
+
     it('順位を持つ賞は受賞バッジを出さない', () => {
       const award = {
         ...mockAwardYear,
-        movies: [{...mockAwardYear.movies[0], specialMention: '1位'}],
+        movies: [
+          {...mockAwardYear.movies[0], specialMention: '1位'},
+          {...mockAwardYear.movies[1], specialMention: '2位'},
+        ],
       };
 
       render(
