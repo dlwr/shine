@@ -79,7 +79,12 @@ function YearSection({
       }>
       {group.movies.length > 0 ? (
         group.movies.map(movie => (
-          <AwardMovieRow key={movie.uid} movie={movie} isCompact />
+          <AwardMovieRow
+            key={movie.uid}
+            movie={movie}
+            isCompact
+            showsWinnerMark={false}
+          />
         ))
       ) : (
         <p className="font-label text-xs text-ink-muted py-2">受賞作なし</p>

@@ -90,6 +90,7 @@ export default function AwardYearPage({loaderData}: Route.ComponentProps) {
   const heading = awardHeading(award);
   const hasSummary = hasJudgedAvailability(award.availabilitySummary);
   const hidesUnwatchableMarks = isMostlyUnwatchable(award.availabilitySummary);
+  const hasLosingMovie = award.movies.some(movie => !movie.isWinner);
   const filmYear =
     award.movies.find(movie => movie.isWinner)?.movieYear ?? award.year;
 
@@ -139,6 +140,7 @@ export default function AwardYearPage({loaderData}: Route.ComponentProps) {
               key={movie.uid}
               movie={movie}
               showUnwatchableMark={!hidesUnwatchableMarks}
+              showsWinnerMark={hasLosingMovie}
             />
           ))}
         </div>

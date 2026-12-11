@@ -637,7 +637,7 @@ describe('Award detail page', () => {
       expect(yearTexts).toEqual(['2023', '2022', '2021']);
     });
 
-    it('受賞作にWINNERバッジを表示する', () => {
+    it('受賞作だけを並べるので受賞の札を出さない', () => {
       render(
         <AwardDetailPage
           {...createComponentProperties(
@@ -647,7 +647,7 @@ describe('Award detail page', () => {
       );
 
       expect(screen.getByText('落下の解剖学')).toBeInTheDocument();
-      expect(screen.getAllByText('受賞')).toHaveLength(3);
+      expect(screen.queryByText('受賞')).not.toBeInTheDocument();
     });
 
     it('各年から出品作一覧へのリンクを表示する', () => {
