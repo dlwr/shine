@@ -35,7 +35,7 @@ authRoutes.post('/login', async c => {
       );
     }
 
-    const {password} = await c.req.json();
+    const {password} = await c.req.json<{password?: string}>();
 
     if (!password) {
       return createValidationError(c, [

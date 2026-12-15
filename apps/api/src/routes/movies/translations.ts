@@ -22,7 +22,12 @@ movieTranslationsRoutes.post('/:id/translations', authMiddleware, async c => {
       content: rawContent,
       isDefault: rawIsDefault,
       description: rawDescription,
-    } = await c.req.json();
+    } = await c.req.json<{
+      languageCode?: string;
+      content?: string;
+      isDefault?: unknown;
+      description?: string;
+    }>();
 
     if (!languageCode || !rawContent) {
       return c.json({error: 'languageCode and content are required'}, 400);

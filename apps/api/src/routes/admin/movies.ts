@@ -9,6 +9,7 @@ import {
   MovieMergeService,
 } from '../../services';
 import {parsePagination} from '../../utils/pagination';
+import type {UpdateMovieInput} from '../../services/movie-update-input';
 import {serviceErrorResponse} from './service-error-response';
 import type {
   AdminMoviesListResponse,
@@ -151,7 +152,8 @@ adminMoviesRoutes.put('/movies/:id', authMiddleware, async c => {
       return c.json({error: 'Missing id parameter'}, 400);
     }
 
-    const {year, originalLanguage, mediaType} = await c.req.json();
+    const {year, originalLanguage, mediaType} =
+      await c.req.json<UpdateMovieInput>();
 
     await new AdminMoviesService(c.env).updateMovie(movieId, {
       year,

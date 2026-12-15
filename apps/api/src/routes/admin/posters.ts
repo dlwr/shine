@@ -21,7 +21,13 @@ adminPostersRoutes.post('/movies/:id/posters', authMiddleware, async c => {
       height,
       languageCode,
       isPrimary = false,
-    } = await c.req.json();
+    } = await c.req.json<{
+      url?: string;
+      width?: number;
+      height?: number;
+      languageCode?: string;
+      isPrimary?: boolean;
+    }>();
 
     // Validate inputs
     if (!url) {

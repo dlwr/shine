@@ -7,6 +7,7 @@ import {
   MovieTmdbService,
 } from '../../services';
 import {TmdbConfigError, TmdbSyncError} from '../../services/errors';
+import type {UpdateTmdbIdInput} from '../../services/movie-tmdb-service';
 import {invalidateMovieCaches} from '../../services/movie-cache-invalidation';
 import {parseExternalIdSearchQuery} from './external-id-search-query';
 import {serviceErrorResponse} from './service-error-response';
@@ -63,7 +64,10 @@ adminMovieExternalIdsRoutes.put(
         return c.json({error: 'Missing id parameter'}, 400);
       }
 
-      const {imdbId, refreshData = false} = await c.req.json();
+      const {imdbId, refreshData = false} = await c.req.json<{
+        imdbId: string;
+        refreshData?: boolean;
+      }>();
 
       const refreshResults = await new MovieImportService(c.env).updateIMDbId(
         movieId,
@@ -96,7 +100,11 @@ adminMovieExternalIdsRoutes.put(
         return c.json({error: 'Missing id parameter'}, 400);
       }
 
-      const {tmdbId, refreshData = false, mediaType} = await c.req.json();
+      const {
+        tmdbId,
+        refreshData = false,
+        mediaType,
+      } = await c.req.json<UpdateTmdbIdInput>();
 
       const {refreshResults} = await new MovieTmdbService(c.env).updateTmdbId(
         movieId,

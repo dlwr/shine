@@ -26,7 +26,12 @@ adminNominationsRoutes.post(
         categoryUid,
         isWinner = false,
         specialMention,
-      } = await c.req.json();
+      } = await c.req.json<{
+        ceremonyUid?: string;
+        categoryUid?: string;
+        isWinner?: boolean;
+        specialMention?: string;
+      }>();
 
       // Validate required fields
       if (!ceremonyUid || !categoryUid) {
@@ -123,7 +128,10 @@ adminNominationsRoutes.put(
         return c.json({error: 'Missing nominationId parameter'}, 400);
       }
 
-      const {isWinner, specialMention} = await c.req.json();
+      const {isWinner, specialMention} = await c.req.json<{
+        isWinner?: boolean;
+        specialMention?: string;
+      }>();
 
       // Check if nomination exists
       const nomination = await database

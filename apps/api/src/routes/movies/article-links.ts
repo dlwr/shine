@@ -81,7 +81,12 @@ movieArticleLinksRoutes.post('/:id/article-links', async c => {
       title: rawTitle,
       description: rawDescriptionInput,
       captchaToken: rawCaptchaToken,
-    } = await c.req.json();
+    } = await c.req.json<{
+      url?: string;
+      title?: string;
+      description?: string;
+      captchaToken?: unknown;
+    }>();
 
     const rawDescription =
       typeof rawDescriptionInput === 'string'
