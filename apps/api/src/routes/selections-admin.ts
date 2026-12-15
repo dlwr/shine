@@ -13,7 +13,12 @@ export const selectionsAdminRoutes = new Hono<{Bindings: Environment}>();
 
 selectionsAdminRoutes.post('/reselect', authMiddleware, async c => {
   try {
-    const body = await c.req.json();
+    const body = await c.req.json<{
+      type?: string;
+      locale?: string;
+      excludeMovieUids?: unknown;
+      date?: unknown;
+    }>();
     const {type, locale = 'en', excludeMovieUids = [], date} = body;
 
     if (!isSelectionType(type)) {
@@ -111,7 +116,11 @@ selectionsAdminRoutes.post(
   authMiddleware,
   async c => {
     try {
-      const {type, date, movieId} = await c.req.json();
+      const {type, date, movieId} = await c.req.json<{
+        type?: string;
+        date?: string;
+        movieId?: string;
+      }>();
 
       if (!isSelectionType(type)) {
         return c.json({error: 'Invalid selection type'}, 400);

@@ -8,6 +8,7 @@ import {
   ValidationError,
 } from '../../services/errors';
 import type {AdminCeremoniesListResponse} from '../../types/admin';
+import type {CeremonyBody} from '../../services/ceremony-input';
 
 export const adminCeremoniesRoutes = new Hono<{Bindings: Environment}>();
 
@@ -53,7 +54,7 @@ adminCeremoniesRoutes.get(
 
 adminCeremoniesRoutes.post('/ceremonies', authMiddleware, async c => {
   try {
-    const body = await c.req.json();
+    const body = await c.req.json<CeremonyBody>();
 
     const detail = await new AdminCeremoniesService(c.env).createCeremony(body);
 
@@ -88,7 +89,7 @@ adminCeremoniesRoutes.put(
         return c.json({error: 'Ceremony UID is required'}, 400);
       }
 
-      const body = await c.req.json();
+      const body = await c.req.json<CeremonyBody>();
 
       const detail = await new AdminCeremoniesService(c.env).updateCeremony(
         ceremonyUid,

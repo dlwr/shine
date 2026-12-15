@@ -78,7 +78,7 @@ utilitiesRoutes.post('/fetch-url-title', async c => {
   }
 
   try {
-    const {url} = await c.req.json();
+    const {url} = await c.req.json<{url?: unknown}>();
 
     if (!url) {
       return c.json({error: 'URL is required'}, 400);
