@@ -50,6 +50,56 @@ const japaneseNoms: AwardNomination[] = [
 ];
 
 describe('AwardTree', () => {
+  it('同じ回の中は受賞を先に、作品の賞を個人賞より先に並べる', () => {
+    const organization = {uid: 'o9', name: 'Academy Awards'};
+    const ceremony = {uid: 'c9', year: 2019};
+    render(
+      <AwardTree
+        nominations={[
+          {
+            uid: 'a',
+            isWinner: false,
+            person: {uid: 'p1', name: '主演の人'},
+            category: {name: 'Actor in a Leading Role'},
+            ceremony,
+            organization,
+          },
+          {
+            uid: 'b',
+            isWinner: false,
+            category: {name: 'Best Film Editing'},
+            ceremony,
+            organization,
+          },
+          {
+            uid: 'c',
+            isWinner: true,
+            person: {uid: 'p2', name: '助演の人'},
+            category: {name: 'Actor in a Supporting Role'},
+            ceremony,
+            organization,
+          },
+          {
+            uid: 'd',
+            isWinner: true,
+            category: {name: 'Best Picture'},
+            ceremony,
+            organization,
+          },
+        ]}
+      />,
+    );
+    const labels = screen
+      .getAllByText(/^(Actor in a|Best )/)
+      .map(element => element.textContent);
+    expect(labels).toEqual([
+      'Best Picture',
+      'Actor in a Supporting Role助演の人',
+      'Best Film Editing',
+      'Actor in a Leading Role主演の人',
+    ]);
+  });
+
   it('組織ヘッダとカテゴリ行を描画する', () => {
     render(<AwardTree nominations={noms} />);
     expect(screen.getByText(/SNA|Some New Award/)).toBeInTheDocument();
