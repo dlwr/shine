@@ -58,6 +58,29 @@ const mockPeople = [
   },
 ];
 
+const mockAwards = [
+  {
+    slug: 'palme-dor',
+    name: 'パルム・ドール',
+    organization: 'カンヌ国際映画祭',
+    description: '',
+    grouping: 'year',
+    movieCount: 1890,
+    firstYear: 1946,
+    lastYear: 2026,
+  },
+  {
+    slug: 'venice-golden-lion',
+    name: '金獅子賞',
+    organization: 'ヴェネツィア国際映画祭',
+    description: '',
+    grouping: 'year',
+    movieCount: 1500,
+    firstYear: 1949,
+    lastYear: 2026,
+  },
+];
+
 const cast = <T,>(value?: unknown): T => value as T;
 
 function mockResponse(body: unknown): Response {
@@ -110,6 +133,7 @@ describe('Search Component', () => {
     searchQuery: '',
     searchResults: undefined,
     people: [],
+    awards: [],
     apiUrl: 'http://localhost:8787',
     locale: 'ja',
     ...overrides,
@@ -162,6 +186,7 @@ describe('Search Component', () => {
         searchQuery: 'test',
         searchResults: mockSearchResults,
         people: mockPeople,
+        awards: [],
         apiUrl: 'http://localhost:8787',
         locale: 'ja',
       });
@@ -214,8 +239,34 @@ describe('Search Component', () => {
         searchQuery: 'test',
         searchResults: mockSearchResults,
         people: [],
+        awards: [],
         apiUrl: 'http://localhost:8787',
         locale: 'ja',
+      });
+    });
+
+    it('1ページ目では名前の一致する映画賞も返す', async () => {
+      const mockFetch = vi.mocked(fetch);
+      mockFetch.mockImplementation(async input => {
+        const url = String(input);
+        if (url.endsWith('/awards')) {
+          return mockResponse({awards: mockAwards});
+        }
+
+        return mockResponse(
+          url.includes('/people/search') ? {people: []} : mockSearchResults,
+        );
+      });
+
+      const context = createMockContext();
+      const request = new Request(
+        `http://localhost:3000/search?q=${encodeURIComponent('ベネチア')}`,
+      );
+
+      const result = await loader(createLoaderArguments(context, request, {}));
+
+      expect(result).toMatchObject({
+        awards: [{slug: 'venice-golden-lion'}],
       });
     });
 
@@ -230,6 +281,7 @@ describe('Search Component', () => {
         searchQuery: '',
         searchResults: undefined,
         people: [],
+        awards: [],
         apiUrl: 'http://localhost:8787',
         locale: 'ja',
       });
@@ -249,6 +301,7 @@ describe('Search Component', () => {
         searchQuery: 'test',
         error: '検索に失敗しました',
         people: [],
+        awards: [],
         apiUrl: 'http://localhost:8787',
         locale: 'ja',
       });
@@ -348,7 +401,7 @@ describe('Search Component', () => {
         />,
       );
 
-      expect(screen.getByText('2 RESULTS')).toBeInTheDocument();
+      expect(screen.getByText('映画 2 本')).toBeInTheDocument();
       expect(
         screen.getByRole('link', {name: /検索結果映画1/}),
       ).toBeInTheDocument();
@@ -378,7 +431,7 @@ describe('Search Component', () => {
         within(people).getByRole('link', {name: '役所広司'}),
       ).toHaveAttribute('href', '/people/person-yakusho');
       expect(
-        people.compareDocumentPosition(screen.getByText('2 RESULTS')) &
+        people.compareDocumentPosition(screen.getByText('映画 2 本')) &
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     });
@@ -431,6 +484,43 @@ describe('Search Component', () => {
       expect(
         screen.getByText('検索結果が見つかりませんでした'),
       ).toBeInTheDocument();
+    });
+
+    it('一致した映画賞を出し、映画が 0 本でも見つからないとは言わない', () => {
+      const loaderData = cast<LoaderData>({
+        searchQuery: 'カンヌ',
+        searchResults: {
+          movies: [],
+          pagination: {
+            currentPage: 1,
+            totalPages: 0,
+            totalCount: 0,
+            hasNextPage: false,
+            hasPrevPage: false,
+          },
+        },
+        awards: [mockAwards[0]],
+      });
+
+      render(
+        <Search
+          loaderData={loaderData}
+          actionData={createActionData()}
+          params={createParameters()}
+          matches={createMatches(loaderData)}
+        />,
+      );
+
+      const awards = screen.getByRole('region', {name: '映画賞'});
+      expect(
+        within(awards).getByRole('link', {
+          name: /カンヌ国際映画祭 パルム・ドール/,
+        }),
+      ).toHaveAttribute('href', '/awards/palme-dor');
+      expect(
+        screen.queryByText('検索結果が見つかりませんでした'),
+      ).not.toBeInTheDocument();
+      expect(screen.queryByText('映画 0 本')).not.toBeInTheDocument();
     });
 
     it('エラー状態が正常に表示される', () => {
