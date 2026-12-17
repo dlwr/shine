@@ -33,12 +33,18 @@ export function PeopleStrip({people}: {people: ProminentPerson[]}) {
               )}
               {person.nominatedCount > 0 && (
                 <p className="mt-0.5 font-label text-[10px] text-ink-muted">
-                  <span className="font-bold text-brand">
-                    {person.wonCount}
-                  </span>
-                  回受賞
-                  {person.wonCount < person.nominatedCount &&
-                    ` / ${person.nominatedCount}回ノミネート`}
+                  {person.wonCount > 0 ? (
+                    <>
+                      <span className="font-bold text-brand">
+                        {person.wonCount}
+                      </span>
+                      回受賞
+                      {person.wonCount < person.nominatedCount &&
+                        ` / ${person.nominatedCount}回ノミネート`}
+                    </>
+                  ) : (
+                    `${person.nominatedCount}回ノミネート`
+                  )}
                 </p>
               )}
               {person.topMovies.length > 0 && (

@@ -67,6 +67,18 @@ describe('PeopleStrip', () => {
     expect(text).not.toContain('ノミネート');
   });
 
+  it('受賞が 0 回ならノミネートの回数だけを出す', () => {
+    render(
+      <PeopleStrip people={[{...PEOPLE[0], wonCount: 0, nominatedCount: 2}]} />,
+    );
+
+    const text = screen
+      .getByLabelText('役所広司')
+      .textContent?.replaceAll(/\s+/g, '');
+    expect(text).toContain('2回ノミネート');
+    expect(text).not.toContain('受賞');
+  });
+
   it('受賞歴の無い人物には回数を出さない', () => {
     render(<PeopleStrip people={PEOPLE} />);
 
