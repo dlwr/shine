@@ -1,11 +1,18 @@
 import type {Route} from './+types/search';
 import type {ProminentPerson} from '@/lib/people';
-import type {MovieSearchData, PeopleSearchData} from '@/lib/api-types';
+import type {
+  AwardSummaryData,
+  AwardsListData,
+  MovieSearchData,
+  PeopleSearchData,
+} from '@/lib/api-types';
 import {Masthead} from '@/components/editorial/masthead';
 import {PeopleStrip} from '@/components/editorial/people-strip';
 import {SearchBox} from '@/components/editorial/search-box';
 import {SearchRow} from '@/components/editorial/search-row';
 import {SiteFooter} from '@/components/editorial/site-footer';
+import {matchAwards} from '@/lib/award-search';
+import {awardHeading} from '@/lib/awards';
 import {selectBestPoster} from '@/lib/poster';
 import {DEFAULT_LOCALE, getLocaleFromRequest, type Locale} from '@/lib/locale';
 import {NOINDEX_FOLLOW, buildSocialMeta} from '@/lib/meta';
@@ -13,6 +20,8 @@ import {tryApiJson, resolveApiUrl, type LoadContext} from '@/lib/api';
 
 type SearchMovieData = MovieSearchData['movies'][number];
 type SearchPaginationData = MovieSearchData['pagination'];
+
+const AWARD_LIMIT = 12;
 
 export function meta({loaderData}: Route.MetaArgs): Route.MetaDescriptors {
   const {searchQuery, locale} = loaderData as {
@@ -54,15 +63,20 @@ export async function loader({context, request}: Route.LoaderArgs) {
       searchQuery: '',
       searchResults: undefined,
       people: [] as ProminentPerson[],
+      awards: [] as AwardSummaryData[],
       apiUrl,
       locale,
     };
   }
 
-  const [searchResults, people] = await Promise.all([
+  const isFirstPage = page === '1';
+  const [searchResults, people, awards] = await Promise.all([
     fetchMovies(context, searchQuery, page, limit, request.signal),
-    page === '1'
+    isFirstPage
       ? fetchPeople(context, searchQuery, request.signal)
+      : Promise.resolve([]),
+    isFirstPage
+      ? fetchAwards(context, searchQuery, request.signal)
       : Promise.resolve([]),
   ]);
 
@@ -71,6 +85,7 @@ export async function loader({context, request}: Route.LoaderArgs) {
       searchQuery,
       error: '検索に失敗しました',
       people,
+      awards,
       apiUrl,
       locale,
     };
@@ -80,9 +95,71 @@ export async function loader({context, request}: Route.LoaderArgs) {
     searchQuery,
     searchResults,
     people,
+    awards,
     apiUrl,
     locale,
   };
+}
+
+async function fetchAwards(
+  context: LoadContext,
+  searchQuery: string,
+  signal: AbortSignal,
+): Promise<AwardSummaryData[]> {
+  try {
+    const body = await tryApiJson<AwardsListData>(context, '/awards', {
+      signal,
+    });
+    return body ? matchAwards(body.awards, searchQuery) : [];
+  } catch {
+    return [];
+  }
+}
+
+function awardCount(award: AwardSummaryData): string {
+  return award.grouping === 'person'
+    ? `${award.personCount} 人`
+    : `${award.movieCount} 本`;
+}
+
+function AwardMatches({awards}: {awards: AwardSummaryData[]}) {
+  if (awards.length === 0) {
+    return;
+  }
+
+  const shown = awards.slice(0, AWARD_LIMIT);
+  const hiddenCount = awards.length - shown.length;
+
+  return (
+    <section aria-label="映画賞" className="mb-8">
+      <h3 className="font-display text-xl font-bold">映画賞</h3>
+      <ul className="list-none border-b-2 border-ink p-0">
+        {shown.map(award => (
+          <li key={award.slug} className="border-t-2 border-ink">
+            <a
+              href={`/awards/${award.slug}`}
+              className="flex items-baseline gap-3 py-2 text-ink no-underline">
+              <span className="flex-1 font-display text-base font-extrabold leading-tight">
+                {awardHeading(award)}
+              </span>
+              <span className="shrink-0 font-label text-[10px] text-ink-muted">
+                {awardCount(award)}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {hiddenCount > 0 && (
+        <p className="mt-2 font-label text-xs text-ink-muted">
+          ほか {hiddenCount} 件は
+          <a href="/awards" className="text-ink underline">
+            映画賞・リストの一覧
+          </a>
+          で
+        </p>
+      )}
+    </section>
+  );
 }
 
 async function fetchMovies(
@@ -129,6 +206,7 @@ export default function Search({loaderData}: Route.ComponentProps) {
     searchQuery,
     searchResults,
     people = [],
+    awards = [],
     apiUrl,
     error,
   } = loaderData as {
@@ -138,6 +216,7 @@ export default function Search({loaderData}: Route.ComponentProps) {
       pagination: SearchPaginationData;
     };
     people?: ProminentPerson[];
+    awards?: AwardSummaryData[];
     apiUrl: string;
     error?: string;
   };
@@ -169,16 +248,22 @@ export default function Search({loaderData}: Route.ComponentProps) {
           </div>
         )}
 
+        <AwardMatches awards={awards} />
+
         <PeopleStrip people={people} />
 
         {/* 検索結果 */}
         {searchResults && (
           <div>
-            <p className="font-label text-xs text-ink-muted mb-4">
-              {searchResults.pagination.totalCount} RESULTS
-            </p>
+            {searchResults.movies.length > 0 && (
+              <p className="font-label text-xs text-ink-muted mb-4">
+                映画 {searchResults.pagination.totalCount} 本
+              </p>
+            )}
 
-            {searchResults.movies.length === 0 ? (
+            {searchResults.movies.length === 0 &&
+            people.length === 0 &&
+            awards.length === 0 ? (
               <div className="text-center py-12">
                 <p className="font-label text-sm">
                   検索結果が見つかりませんでした
