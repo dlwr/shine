@@ -1,4 +1,4 @@
-import {useEffect, useId, useState} from 'react';
+import {useEffect, useId, useRef, useState} from 'react';
 import type {ProminentPerson} from '@/lib/people';
 
 type SuggestedMovie = {
@@ -68,10 +68,11 @@ export function SearchBox({
   const [suggestions, setSuggestions] = useState<Suggestions>(EMPTY);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const typed = useRef(false);
 
   useEffect(() => {
     const trimmed = query.trim();
-    if (trimmed.length < MIN_QUERY_LENGTH) {
+    if (!typed.current || trimmed.length < MIN_QUERY_LENGTH) {
       setSuggestions(EMPTY);
       return;
     }
@@ -155,6 +156,7 @@ export function SearchBox({
           name="q"
           value={query}
           onChange={event => {
+            typed.current = true;
             setQuery(event.target.value);
           }}
           onFocus={() => {
