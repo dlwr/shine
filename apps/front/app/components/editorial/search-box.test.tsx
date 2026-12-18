@@ -76,6 +76,39 @@ describe('SearchBox', () => {
     expect(screen.getByRole('combobox')).toHaveValue('役所');
   });
 
+  it('初期値だけでは候補を取得せず開かない', async () => {
+    mockSuggestions(SUGGESTIONS);
+    render(
+      <SearchBox
+        apiUrl="http://localhost:8787"
+        label="映画を探す"
+        defaultValue="役所"
+      />,
+    );
+
+    await new Promise(resolve => {
+      setTimeout(resolve, 400);
+    });
+
+    expect(fetch).not.toHaveBeenCalled();
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+  });
+
+  it('初期値から書き換えたら候補を取得する', async () => {
+    mockSuggestions(SUGGESTIONS);
+    render(
+      <SearchBox
+        apiUrl="http://localhost:8787"
+        label="映画を探す"
+        defaultValue="役所"
+      />,
+    );
+
+    await typeAndWait(screen.getByRole('combobox'), '役所広');
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
   it('2文字未満では候補を取得しない', async () => {
     const {input} = renderBox();
 
