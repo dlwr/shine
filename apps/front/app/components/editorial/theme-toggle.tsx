@@ -1,7 +1,12 @@
 import {useEffect, useState} from 'react';
 import {applyTheme, type Theme} from '@/lib/theme';
 
-export function ThemeToggle() {
+const LABELS = {
+  ja: {dark: '暗い画面', light: '明るい画面'},
+  en: {dark: 'Dark', light: 'Light'},
+} as const;
+
+export function ThemeToggle({lang = 'ja'}: {lang?: 'ja' | 'en'}) {
   const [theme, setTheme] = useState<Theme>('dark');
 
   useEffect(() => {
@@ -16,7 +21,7 @@ export function ThemeToggle() {
     setTheme(next);
   };
 
-  const label = theme === 'dark' ? 'Dark' : 'Light';
+  const label = LABELS[lang][theme];
 
   return (
     <button
