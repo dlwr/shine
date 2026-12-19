@@ -235,8 +235,8 @@ export default function Search({loaderData}: Route.ComponentProps) {
         <div className="mb-8">
           <SearchBox
             apiUrl={apiUrl}
-            label="映画と映画人を探す"
-            placeholder="映画タイトル・人物名を入力..."
+            label="映画・映画人・映画賞を探す"
+            placeholder="題名・人物名・映画賞の名前..."
             defaultValue={searchQuery}
           />
         </div>
