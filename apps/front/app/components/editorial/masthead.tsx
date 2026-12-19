@@ -75,7 +75,7 @@ export function Masthead({
           ))}
           <LanguageSelector locale={locale} />
           <div className="md:order-last">
-            <ThemeToggle />
+            <ThemeToggle lang={lang} />
           </div>
         </nav>
         <a

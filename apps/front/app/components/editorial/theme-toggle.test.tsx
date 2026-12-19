@@ -23,6 +23,20 @@ describe('ThemeToggle', () => {
     expect(screen.getByRole('button')).toHaveAttribute('aria-pressed');
   });
 
+  it('日本語では状態を日本語の札で出す', () => {
+    document.documentElement.classList.add('dark');
+    render(<ThemeToggle lang="ja" />);
+    const button = screen.getByRole('button');
+    expect(button).toHaveTextContent('暗い画面');
+    fireEvent.click(button);
+    expect(button).toHaveTextContent('明るい画面');
+  });
+
+  it('英語では Dark / Light の札を出す', () => {
+    render(<ThemeToggle lang="en" />);
+    expect(screen.getByRole('button')).toHaveTextContent('Light');
+  });
+
   it('見えている文字を読み上げ名に含める', () => {
     render(<ThemeToggle />);
     const button = screen.getByRole('button');
