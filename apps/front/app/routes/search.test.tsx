@@ -381,7 +381,7 @@ describe('Search Component', () => {
 
       expect(screen.getByRole('heading', {name: '検索'})).toBeInTheDocument();
       expect(
-        screen.getByPlaceholderText('映画タイトル・人物名を入力...'),
+        screen.getByPlaceholderText('題名・人物名・映画賞の名前...'),
       ).toBeInTheDocument();
       expect(screen.getByRole('button', {name: '探す'})).toBeInTheDocument();
     });
