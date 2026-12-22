@@ -245,6 +245,72 @@ describe('AwardTree', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
+  it('個人賞の部門名は、その部門の個人賞のページへリンクする', () => {
+    render(
+      <AwardTree
+        nominations={[
+          {
+            uid: 'n7',
+            isWinner: false,
+            category: {
+              name: '主演男優賞',
+              awardPageSlug: 'blue-ribbon-lead-actor',
+            },
+            person: {uid: 'person-ogata', name: '緒形拳'},
+            ceremony: {uid: 'c6', year: 1983},
+            organization: {uid: 'o6', name: 'Blue Ribbon Awards'},
+          },
+        ]}
+      />,
+    );
+    expect(screen.getByRole('link', {name: '主演男優賞'})).toHaveAttribute(
+      'href',
+      '/awards/blue-ribbon-lead-actor',
+    );
+  });
+
+  it('先頭の行が賞ページを持たない部門でも、同じ回に賞ページを持つ部門があればヘッダをリンクする', () => {
+    const ceremony = {uid: 'c7', year: 2004};
+    render(
+      <AwardTree
+        nominations={[
+          {
+            uid: 'n8',
+            isWinner: false,
+            category: {
+              name: '主演男優賞',
+              awardPageSlug: 'japan-academy-lead-actor',
+            },
+            person: {uid: 'person-nakai', name: '中井貴一'},
+            ceremony,
+            organization: {
+              uid: 'o7',
+              name: 'Japan Academy Awards',
+              displayName: '日本アカデミー賞',
+              hasYearPages: false,
+            },
+          },
+          {
+            uid: 'n9',
+            isWinner: false,
+            category: {name: '優秀作品賞'},
+            ceremony,
+            organization: {
+              uid: 'o7',
+              name: 'Japan Academy Awards',
+              displayName: '日本アカデミー賞',
+              slug: 'japan-academy-best-picture',
+              hasYearPages: true,
+            },
+          },
+        ]}
+      />,
+    );
+    expect(
+      screen.getByRole('link', {name: /日本アカデミー賞 · 2004/}),
+    ).toHaveAttribute('href', '/awards/japan-academy-best-picture/2004');
+  });
+
   it('個人賞は受賞者名を出す', () => {
     render(
       <AwardTree

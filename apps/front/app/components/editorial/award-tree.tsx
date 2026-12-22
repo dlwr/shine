@@ -3,7 +3,7 @@ export type AwardNomination = {
   isWinner: boolean;
   specialMention?: string;
   person?: {uid: string; name: string};
-  category: {name: string; displayName?: string};
+  category: {name: string; displayName?: string; awardPageSlug?: string};
   ceremony: {uid: string; year: number; number?: number};
   organization: {
     uid: string;
@@ -29,6 +29,15 @@ export function isListSelection(nomination: {
     Boolean(nomination.organization.slug) &&
     !nomination.organization.hasYearPages
   );
+}
+
+function categoryHref(nomination: AwardNomination): string | undefined {
+  if (nomination.category.awardPageSlug) {
+    return `/awards/${nomination.category.awardPageSlug}`;
+  }
+
+  const {slug, hasYearPages} = nomination.organization;
+  return slug && hasYearPages ? `/awards/${slug}` : undefined;
 }
 
 function rowOrder(nomination: AwardNomination): number {
@@ -76,9 +85,12 @@ export function AwardTree({nominations}: {nominations: AwardNomination[]}) {
                 group.organization.shortName ??
                 group.organization.name
               } · ${ceremony.year}`;
-              const slug = group.organization.slug;
+              const linked =
+                items.find(item => item.organization.slug)?.organization ??
+                group.organization;
+              const slug = linked.slug;
               const href =
-                slug && group.organization.hasYearPages
+                slug && linked.hasYearPages
                   ? `/awards/${slug}/${ceremony.year}`
                   : slug && `/awards/${slug}`;
               return href ? (
@@ -95,47 +107,47 @@ export function AwardTree({nominations}: {nominations: AwardNomination[]}) {
             })()}
             {items
               .toSorted((a, b) => rowOrder(a) - rowOrder(b))
-              .map(nomination => (
-                <div
-                  key={nomination.uid}
-                  className="flex items-center justify-between gap-3 border-b border-ink/20 px-3 py-1.5 text-sm last:border-b-0">
-                  <span className="min-w-0">
-                    {nomination.organization.slug &&
-                    nomination.organization.hasYearPages ? (
-                      <a
-                        href={`/awards/${nomination.organization.slug}`}
-                        className="text-ink underline">
-                        {nomination.category.displayName ??
-                          nomination.category.name}
-                      </a>
+              .map(nomination => {
+                const href = categoryHref(nomination);
+                return (
+                  <div
+                    key={nomination.uid}
+                    className="flex items-center justify-between gap-3 border-b border-ink/20 px-3 py-1.5 text-sm last:border-b-0">
+                    <span className="min-w-0">
+                      {href ? (
+                        <a href={href} className="text-ink underline">
+                          {nomination.category.displayName ??
+                            nomination.category.name}
+                        </a>
+                      ) : (
+                        (nomination.category.displayName ??
+                        nomination.category.name)
+                      )}
+                      {nomination.person && (
+                        <a
+                          href={`/people/${nomination.person.uid}`}
+                          className="ml-2 text-ink underline">
+                          {nomination.person.name}
+                        </a>
+                      )}
+                      {nomination.specialMention && (
+                        <span className="ml-2 font-label text-xs text-ink-muted">
+                          {nomination.specialMention}
+                        </span>
+                      )}
+                    </span>
+                    {nomination.isWinner ? (
+                      <span className="shrink-0 whitespace-nowrap border border-brand px-1.5 py-0.5 font-display text-xs leading-none text-brand">
+                        受賞
+                      </span>
                     ) : (
-                      (nomination.category.displayName ??
-                      nomination.category.name)
-                    )}
-                    {nomination.person && (
-                      <a
-                        href={`/people/${nomination.person.uid}`}
-                        className="ml-2 text-ink underline">
-                        {nomination.person.name}
-                      </a>
-                    )}
-                    {nomination.specialMention && (
-                      <span className="ml-2 font-label text-xs text-ink-muted">
-                        {nomination.specialMention}
+                      <span className="shrink-0 whitespace-nowrap border border-ink-muted px-1.5 py-0.5 font-display text-xs leading-none text-ink-muted">
+                        {isListSelection(nomination) ? '選出' : 'ノミネート'}
                       </span>
                     )}
-                  </span>
-                  {nomination.isWinner ? (
-                    <span className="shrink-0 whitespace-nowrap border border-brand px-1.5 py-0.5 font-display text-xs leading-none text-brand">
-                      受賞
-                    </span>
-                  ) : (
-                    <span className="shrink-0 whitespace-nowrap border border-ink-muted px-1.5 py-0.5 font-display text-xs leading-none text-ink-muted">
-                      {isListSelection(nomination) ? '選出' : 'ノミネート'}
-                    </span>
-                  )}
-                </div>
-              ))}
+                  </div>
+                );
+              })}
           </div>
         )),
       )}
