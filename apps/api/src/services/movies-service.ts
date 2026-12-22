@@ -9,6 +9,7 @@ import {people} from '@shine/database/schema/people';
 import {posterUrls} from '@shine/database/schema/poster-urls';
 import {
   awardPageLinkForOrganizationName,
+  findPersonAwardDefinition,
   japaneseAwardNames,
 } from './award-definition-lookup';
 import {BaseService} from './base-service';
@@ -276,6 +277,10 @@ export class MoviesService extends BaseService {
             uid: nom.categoryUid,
             name: nom.categoryName,
             displayName: japaneseNames.category,
+            awardPageSlug: findPersonAwardDefinition(
+              nom.organizationName,
+              nom.categoryName,
+            )?.slug,
           },
           ceremony: {
             uid: nom.ceremonyUid,
