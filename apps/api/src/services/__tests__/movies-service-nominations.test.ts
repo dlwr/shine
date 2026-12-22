@@ -167,6 +167,23 @@ describe('MoviesService.getMovieDetails 個人賞', () => {
     ).toBe('Rachel Szor');
   });
 
+  it('個人賞の部門に個人賞のページの slug を付ける', async () => {
+    const service = new MoviesService(environment);
+
+    const details = await service.getMovieDetails('movie-a', 'ja');
+
+    expect(
+      details?.nominations.find(
+        nomination => nomination.category.name === '監督賞',
+      )?.category.awardPageSlug,
+    ).toBe('japan-academy-director');
+    expect(
+      details?.nominations.find(
+        nomination => nomination.category.name === '優秀作品賞',
+      )?.category.awardPageSlug,
+    ).toBeUndefined();
+  });
+
   it('作品賞には受賞者を付けない', async () => {
     const service = new MoviesService(environment);
 

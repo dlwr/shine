@@ -22,6 +22,7 @@ export type MovieSelection = {
       uid: string;
       name: string;
       displayName?: string | undefined;
+      awardPageSlug?: string | undefined;
     };
     ceremony: {
       uid: string;
