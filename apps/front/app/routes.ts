@@ -26,7 +26,7 @@ export default [
   route('languages', 'routes/retired.tsx', {id: 'languages'}),
   route('languages/:code', 'routes/retired.tsx', {id: 'language'}),
   route('tonight', 'routes/tonight.tsx'),
-  route('double-feature', 'routes/double-feature.tsx'),
+  route('double-feature', 'routes/retired.tsx', {id: 'double-feature'}),
   route('connect', 'routes/connect.tsx'),
   route('shiritori', 'routes/retired.tsx', {id: 'shiritori'}),
   route('robots.txt', 'routes/robots.tsx'),

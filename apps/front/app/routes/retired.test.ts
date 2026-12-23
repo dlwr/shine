@@ -20,6 +20,7 @@ describe('取り下げたページ', () => {
     ['/languages', '/awards'],
     ['/languages/fr', '/awards'],
     ['/shiritori', '/quiz'],
+    ['/double-feature', '/'],
   ])('%s を %s へ転送する', (path, destination) => {
     expect(locationFor(path)).toBe(destination);
   });

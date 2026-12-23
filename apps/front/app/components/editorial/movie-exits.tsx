@@ -12,7 +12,6 @@ function exitLinks(
   }
 
   links.push(
-    {href: '/double-feature', label: '今日の二本立て'},
     {href: '/tonight', label: '今夜90分の1本'},
     {
       href: `/connect?from=${movieUid}`,

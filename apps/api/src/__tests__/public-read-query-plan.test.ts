@@ -8,10 +8,10 @@ import {moviesRoutes} from '../routes/movies';
 import {refreshStaleTmdbChecks} from '../services/award-availability-refresh';
 import {AwardsService} from '../services/awards-service';
 import {ConnectService} from '../services/connect-service';
-import {DoubleFeatureService} from '../services/double-feature-service';
 import {MoviesService} from '../services/movies-service';
 import {PeopleService} from '../services/people-service';
 import {PersonAwardsService} from '../services/person-awards-service';
+import {pickNominatedMovieUid} from '../services/selection-pick';
 import {QuizService} from '../services/quiz-service';
 import {SelectionsService} from '../services/selections-service';
 import {TonightService} from '../services/tonight-service';
@@ -321,11 +321,6 @@ const exercises: Exercise[] = [
     run: environment => new TonightService(environment).listPool(90),
   },
   {
-    name: '今日の二本立て',
-    run: environment =>
-      new DoubleFeatureService(environment).getDoubleFeature('2026-09-15'),
-  },
-  {
     name: '映画の距離',
     run: environment =>
       new ConnectService(environment).connect('movie-green', 'movie-gladiator'),
@@ -565,9 +560,9 @@ describe('公開エンドポイントの実行計画', {timeout: 30_000}, () => 
 
   it('ノミネーションからの抽選は uid の索引を種の位置から引き、全件を数えない', async () => {
     const plans = await plansOf({
-      name: '二本立ての抽選',
+      name: 'ノミネーションからの抽選',
       run: environment =>
-        new DoubleFeatureService(environment).getDoubleFeature('2026-01-01'),
+        pickNominatedMovieUid(getDatabase(environment), 1_234_567),
     });
     const picks = [...plans].filter(([statement]) =>
       statement.includes('from "nominations" inner join "movies"'),

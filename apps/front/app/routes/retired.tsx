@@ -13,6 +13,10 @@ function destination(pathname: string): string {
     return '/quiz';
   }
 
+  if (pathname === '/double-feature') {
+    return '/';
+  }
+
   return '/awards';
 }
 

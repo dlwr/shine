@@ -16,10 +16,7 @@ import {movieCredits} from '@shine/database/schema/movie-credits';
 import {movies} from '@shine/database/schema/movies';
 import {nominations} from '@shine/database/schema/nominations';
 import {people} from '@shine/database/schema/people';
-import type {
-  DoubleFeatureConnectionKind,
-  DoubleFeatureMovie,
-} from '../types/double-feature';
+import type {MovieConnectionKind, ShowableMovie} from '../types/showable-movie';
 import {
   awardPageNominations,
   findTopAwardPageDefinition,
@@ -48,7 +45,7 @@ function addAnchor(
 }
 
 export type MovieConnection = {
-  kind: DoubleFeatureConnectionKind;
+  kind: MovieConnectionKind;
   anchorUid: string;
   movieUid: string;
   name: string;
@@ -237,7 +234,7 @@ async function findCategoryConnections(
 export async function loadShowableMovies(
   database: Database,
   movieUids: string[],
-): Promise<DoubleFeatureMovie[]> {
+): Promise<ShowableMovie[]> {
   if (movieUids.length === 0) {
     return [];
   }
@@ -254,7 +251,7 @@ export async function loadShowableMovies(
       .where(and(inArray(movies.uid, chunk), isNull(movies.deletedAt))),
   );
 
-  const showable: DoubleFeatureMovie[] = [];
+  const showable: ShowableMovie[] = [];
   for (const uid of movieUids) {
     const row = rows.find(current => current.uid === uid);
     if (row?.jaTitle && row.posterUrl) {

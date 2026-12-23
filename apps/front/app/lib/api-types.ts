@@ -42,7 +42,6 @@ import type {
 import type {OnThisDay} from '@shine/api/types/on-this-day';
 import type {MCP_SERVER_VERSION} from '@shine/api/routes/mcp-server';
 import type {TonightPick} from '@shine/api/types/tonight';
-import type {DoubleFeature} from '@shine/api/types/double-feature';
 import type {
   ConnectHops,
   ConnectPick,
@@ -93,7 +92,6 @@ export type YearsListData = Json<YearsListResponse>;
 export type YearDetailData = Json<YearDetail>;
 export type OnThisDayData = Json<OnThisDay>;
 export type TonightPickData = Json<TonightPick>;
-export type DoubleFeatureData = Json<DoubleFeature>;
 export type MovieConnectionData = Json<MovieConnection>;
 export type ConnectPickData = Json<ConnectPick>;
 export type ConnectHopsData = Json<ConnectHops>;

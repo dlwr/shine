@@ -18,15 +18,6 @@ describe('MovieExits', () => {
     expect(screen.queryByRole('link', {name: /初公開/})).toBeNull();
   });
 
-  it('今日の二本立てへリンクする', () => {
-    render(<MovieExits movieUid="movie-1" releaseDate={undefined} />);
-
-    expect(screen.getByRole('link', {name: '今日の二本立て'})).toHaveAttribute(
-      'href',
-      '/double-feature',
-    );
-  });
-
   it('この映画から別の映画への距離へリンクする', () => {
     render(<MovieExits movieUid="movie-1" releaseDate={undefined} />);
 

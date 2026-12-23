@@ -15,7 +15,6 @@ export const pages = [
   '/years/2000',
   '/on-this-day',
   '/tonight',
-  '/double-feature',
   '/connect?from=movie-green&to=movie-gladiator&fq=グリーン',
   '/monthly',
   '/watched',
