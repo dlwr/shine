@@ -12,9 +12,9 @@ const RENTAL_SLUG = 'rental';
 
 const SERVICE_FILTERS: ServiceFilter[] = [
   {slug: 'netflix', label: 'Netflix', service: 'Netflix'},
-  {slug: 'prime-video', label: 'Prime Video', service: 'Amazon Prime Video'},
+  {slug: 'prime-video', label: 'Prime Video', service: 'Prime Video'},
   {slug: 'u-next', label: 'U-NEXT', service: 'U-NEXT'},
-  {slug: 'disney-plus', label: 'Disney+', service: 'Disney Plus'},
+  {slug: 'disney-plus', label: 'Disney+', service: 'Disney+'},
   {slug: 'hulu', label: 'Hulu', service: 'Hulu'},
   {slug: RENTAL_SLUG, label: 'レンタル・購入'},
 ];

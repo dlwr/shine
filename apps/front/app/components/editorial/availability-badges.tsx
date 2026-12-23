@@ -1,4 +1,8 @@
-import {parseTmdbOfferings} from '@/lib/tmdb-offerings';
+import {
+  AMAZON_CHANNELS,
+  parseTmdbOfferings,
+  PRIME_VIDEO,
+} from '@/lib/tmdb-offerings';
 
 export type AvailabilityInfo = {
   source: string;
@@ -65,13 +69,16 @@ export function buildBadges(
 
   const tmdb = availability.find(entry => entry.source === 'tmdb');
   const offerings = tmdb?.detail ? parseTmdbOfferings(tmdb.detail) : [];
-  const subscriptionServices = [
-    ...new Set(
-      offerings
-        .filter(offering => offering.kind === '見放題')
-        .map(offering => offering.service),
-    ),
-  ];
+  const subscriptions = new Set(
+    offerings
+      .filter(offering => offering.kind === '見放題')
+      .map(offering => offering.service),
+  );
+  if (subscriptions.has(PRIME_VIDEO)) {
+    subscriptions.delete(AMAZON_CHANNELS);
+  }
+
+  const subscriptionServices = [...subscriptions];
   for (const service of subscriptionServices) {
     badges.push({
       label: `${service} 見放題`,

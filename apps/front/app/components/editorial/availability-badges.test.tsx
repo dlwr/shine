@@ -59,7 +59,7 @@ describe('AvailabilityBadges', () => {
 
     expect(
       screen.getAllByText(/見放題$/).map(badge => badge.textContent),
-    ).toEqual(['Amazon Prime Video 見放題', 'Netflix 見放題']);
+    ).toEqual(['Prime Video 見放題', 'Netflix 見放題']);
   });
 
   it('Prime Video の追加チャンネルは 1 つのバッジにまとめる', () => {
@@ -79,6 +79,25 @@ describe('AvailabilityBadges', () => {
     expect(
       screen.getAllByText(/見放題$/).map(badge => badge.textContent),
     ).toEqual(['FOD 見放題', 'Prime Video チャンネル 見放題']);
+  });
+
+  it('Prime Video の見放題があれば追加チャンネルのバッジは出さない', () => {
+    render(
+      <AvailabilityBadges
+        availability={[
+          {
+            source: 'tmdb',
+            detail:
+              'Amazon Prime Video(見放題), FOD Channel Amazon Channel(見放題), Disney Plus(見放題)',
+            checkedAt,
+          },
+        ]}
+      />,
+    );
+
+    expect(
+      screen.getAllByText(/見放題$/).map(badge => badge.textContent),
+    ).toEqual(['Prime Video 見放題', 'Disney+ 見放題']);
   });
 
   it('見放題がない場合はレンタル配信ありバッジを出し、一覧をtitleに入れる', () => {

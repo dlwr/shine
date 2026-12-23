@@ -1,9 +1,12 @@
 const AD_TIER_SUFFIX = / (?:Standard )?with Ads$/;
 const AMAZON_CHANNEL_SUFFIX = /\s+Amazon Channel$/;
-const AMAZON_CHANNELS = 'Prime Video チャンネル';
+export const PRIME_VIDEO = 'Prime Video';
+export const AMAZON_CHANNELS = 'Prime Video チャンネル';
 
 const SERVICE_ALIASES: Record<string, string> = {
   'HBO Max on U-Next': 'U-NEXT',
+  'Amazon Prime Video': PRIME_VIDEO,
+  'Disney Plus': 'Disney+',
 };
 
 function serviceName(name: string): string {
