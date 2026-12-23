@@ -12,12 +12,6 @@ const NAV_LINKS = [
   {href: '/watched', ja: '観た映画', en: 'Watched', ariaLabel: 'Watched films'},
   {href: '/tonight', ja: '今夜の1本', en: 'Tonight', ariaLabel: 'Tonight'},
   {
-    href: '/double-feature',
-    ja: '二本立て',
-    en: 'Double feature',
-    ariaLabel: 'Double feature',
-  },
-  {
     href: '/on-this-day',
     ja: 'この日',
     en: 'On this day',

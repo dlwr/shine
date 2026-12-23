@@ -8,7 +8,6 @@ import {migrate} from '@shine/database/testing';
 import {afterAll, beforeAll, describe, expect, it, vi} from 'vitest';
 import {awardsRoutes} from '../routes/awards';
 import {connectRoutes} from '../routes/connect';
-import {doubleFeatureRoutes} from '../routes/double-feature';
 import {mcpRoutes} from '../routes/mcp';
 import {moviesRoutes} from '../routes/movies';
 import {onThisDayRoutes} from '../routes/on-this-day';
@@ -70,7 +69,6 @@ const exercises: Exercise[] = [
   {name: '年別ページ', routes: yearsRoutes, path: '/1999'},
   {name: 'この日に初公開された映画', routes: onThisDayRoutes, path: '/09-15'},
   {name: '今夜 90 分の 1 本', routes: tonightRoutes, path: '/'},
-  {name: '今日の二本立て', routes: doubleFeatureRoutes, path: '/'},
   {name: '映画の距離のおまかせ', routes: connectRoutes, path: '/pick'},
   {
     name: '2 手先の映画',

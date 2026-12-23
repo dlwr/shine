@@ -1,6 +1,6 @@
-import type {DoubleFeatureMovie} from './double-feature';
+import type {ShowableMovie} from './showable-movie';
 
-export type WatchedRecommendation = DoubleFeatureMovie & {reason: string};
+export type WatchedRecommendation = ShowableMovie & {reason: string};
 
 export type WatchedRecommendationsResponse = {
   movies: WatchedRecommendation[];
