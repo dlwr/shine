@@ -30,7 +30,7 @@
     "workers-og": "^0.0.27"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.64.0",
+    "@cloudflare/vite-plugin": "2.2.0",
     "@playwright/test": "^1.66.0",
     "@react-router/dev": "^8.5.1",
     "@tailwindcss/vite": "^4.3.5",
