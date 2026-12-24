@@ -34,3 +34,18 @@ export function parseTmdbOfferings(detail: string): Array<{
       kind: match.groups!.kind,
     }));
 }
+
+export function subscriptionServices(
+  offerings: Array<{service: string; kind: string}>,
+): string[] {
+  const services = new Set(
+    offerings
+      .filter(offering => offering.kind === '見放題')
+      .map(offering => offering.service),
+  );
+  if (services.has(PRIME_VIDEO)) {
+    services.delete(AMAZON_CHANNELS);
+  }
+
+  return [...services];
+}

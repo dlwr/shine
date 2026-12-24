@@ -31,3 +31,4 @@ export type {
   FetchLike,
   SourceCheckResult,
 } from './types';
+export {parseTmdbOfferings, subscriptionServices} from './offerings';

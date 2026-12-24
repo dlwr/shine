@@ -42,6 +42,35 @@ describe('buildAvailabilityLabels', () => {
     expect(labels).toEqual(['U-NEXT 見放題']);
   });
 
+  it('TMDb のサービス名を絞り込みと同じ名前に寄せ、広告つきプランと追加チャンネルをまとめる', () => {
+    const labels = buildAvailabilityLabels([
+      {
+        source: 'tmdb',
+        detail:
+          'Amazon Prime Video(見放題), Amazon Prime Video with Ads(見放題), FOD Channel Amazon Channel(見放題), Netflix Standard with Ads(見放題), Netflix(見放題), Disney Plus(見放題), HBO Max on U-Next(見放題)',
+      },
+    ]);
+
+    expect(labels).toEqual([
+      'Prime Video 見放題',
+      'Netflix 見放題',
+      'Disney+ 見放題',
+      'U-NEXT 見放題',
+    ]);
+  });
+
+  it('Prime Video の見放題が無ければ追加チャンネルを 1 つにまとめて出す', () => {
+    const labels = buildAvailabilityLabels([
+      {
+        source: 'tmdb',
+        detail:
+          'FOD Channel Amazon Channel(見放題), Plus Shochiku Amazon Channel(見放題), FOD(見放題)',
+      },
+    ]);
+
+    expect(labels).toEqual(['Prime Video チャンネル 見放題', 'FOD 見放題']);
+  });
+
   it('availabilityが空なら空配列', () => {
     expect(buildAvailabilityLabels([])).toEqual([]);
   });
