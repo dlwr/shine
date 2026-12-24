@@ -1,8 +1,7 @@
 import {
-  AMAZON_CHANNELS,
   parseTmdbOfferings,
-  PRIME_VIDEO,
-} from '@/lib/tmdb-offerings';
+  subscriptionServices,
+} from '@shine/availability/offerings';
 
 export type AvailabilityInfo = {
   source: string;
@@ -69,17 +68,8 @@ export function buildBadges(
 
   const tmdb = availability.find(entry => entry.source === 'tmdb');
   const offerings = tmdb?.detail ? parseTmdbOfferings(tmdb.detail) : [];
-  const subscriptions = new Set(
-    offerings
-      .filter(offering => offering.kind === '見放題')
-      .map(offering => offering.service),
-  );
-  if (subscriptions.has(PRIME_VIDEO)) {
-    subscriptions.delete(AMAZON_CHANNELS);
-  }
-
-  const subscriptionServices = [...subscriptions];
-  for (const service of subscriptionServices) {
+  const subscribedServices = subscriptionServices(offerings);
+  for (const service of subscribedServices) {
     badges.push({
       label: `${service} 見放題`,
       title: tmdb?.detail,
@@ -90,7 +80,7 @@ export function buildBadges(
   const paidOfferings = offerings.filter(
     offering => offering.kind !== '見放題',
   );
-  if (subscriptionServices.length === 0 && paidOfferings.length > 0) {
+  if (subscribedServices.length === 0 && paidOfferings.length > 0) {
     badges.push({
       label: 'レンタル配信あり',
       title: paidOfferings
@@ -101,7 +91,7 @@ export function buildBadges(
   }
 
   const unext = availability.find(entry => entry.source === 'unext');
-  if (unext && !subscriptionServices.includes('U-NEXT')) {
+  if (unext && !subscribedServices.includes('U-NEXT')) {
     badges.push({
       label: 'U-NEXT',
       title: unext.detail,

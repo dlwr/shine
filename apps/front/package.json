@@ -19,6 +19,7 @@
     "@marsidev/react-turnstile": "^1.6.1",
     "@radix-ui/react-label": "^2.1.17",
     "@radix-ui/react-slot": "^1.4.0",
+    "@shine/availability": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "isbot": "^5.2.2",

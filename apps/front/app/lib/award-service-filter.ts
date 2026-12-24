@@ -1,5 +1,5 @@
 import type {AwardDetailData, AwardMovieEntryData} from './api-types';
-import {parseTmdbOfferings} from './tmdb-offerings';
+import {parseTmdbOfferings} from '@shine/availability/offerings';
 
 type ServiceFilter = {
   slug: string;

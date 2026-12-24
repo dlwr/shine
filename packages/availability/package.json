@@ -6,7 +6,8 @@
   "main": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./checker": "./src/checker.ts"
+    "./checker": "./src/checker.ts",
+    "./offerings": "./src/offerings.ts"
   },
   "dependencies": {
     "@shine/database": "workspace:*",
