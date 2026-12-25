@@ -429,6 +429,32 @@ describe('leadingIndicatorReport', () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
   });
 
+  it('取り直すときは待った分だけ窓をずらす（同じクエリはキャッシュされた空応答が返り続ける）', async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(trafficResponse([]))
+      .mockResolvedValueOnce(
+        trafficResponse([{path: '/', pageviews: 3, visits: 1}]),
+      );
+
+    const report = await leadingIndicatorReport(
+      credentials,
+      [],
+      now,
+      fetchImpl,
+      wait,
+    );
+
+    const queries = fetchImpl.mock.calls.map(call => {
+      const [, init] = call as unknown as [string, RequestInit];
+      return (JSON.parse(init.body as string) as {query: string}).query;
+    });
+    expect(queries[0]).toContain('datetime_geq: "2026-09-15T10:00:00.000Z"');
+    expect(queries[1]).toContain('datetime_geq: "2026-09-15T10:01:00.000Z"');
+    expect(queries[1]).toContain('datetime_leq: "2026-09-22T09:01:00.000Z"');
+    expect(report).toContain('2026-09-15 19:01 〜 2026-09-22 18:01 JST');
+  });
+
   it('サンプル推定のままなら最後の値に注記を付けて返す', async () => {
     const fetchImpl = vi.fn(async () =>
       trafficResponse([{path: '/', pageviews: 40, visits: 20}]),

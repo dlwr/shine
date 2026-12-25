@@ -186,33 +186,42 @@ export async function leadingIndicatorReport(
   fetchImpl: typeof fetch = fetch,
   wait: (ms: number) => Promise<unknown> = sleep,
 ): Promise<string> {
-  const window = leadingIndicatorWindow(now);
-  const fetchTraffic = () =>
-    fetchJapanPageTraffic(credentials, window.from, window.to, fetchImpl);
-  let traffic: PageTraffic[] | undefined;
+  let result:
+    {traffic: PageTraffic[]; window: {from: Date; to: Date}} | undefined;
   let lastError: unknown;
+  let elapsed = 0;
   for (const delay of [0, ...RETRY_DELAYS_MS]) {
     if (delay > 0) {
       await wait(delay);
+      elapsed += delay;
     }
 
+    const window = leadingIndicatorWindow(new Date(now.getTime() + elapsed));
     try {
-      traffic = await fetchTraffic();
+      result = {
+        traffic: await fetchJapanPageTraffic(
+          credentials,
+          window.from,
+          window.to,
+          fetchImpl,
+        ),
+        window,
+      };
     } catch (error) {
       lastError = error;
       continue;
     }
 
-    if (!isSampled(traffic)) {
+    if (!isSampled(result.traffic)) {
       break;
     }
   }
 
-  if (!traffic) {
+  if (!result) {
     throw lastError;
   }
 
-  return formatLeadingIndicator(traffic, monthlyPicks, window);
+  return formatLeadingIndicator(result.traffic, monthlyPicks, result.window);
 }
 
 function isVisitorPath(path: string): boolean {
