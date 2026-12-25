@@ -1,7 +1,10 @@
+import {setTimeout as sleep} from 'node:timers/promises';
 import {queryCloudflareGraphql} from './common/cloudflare-graphql';
 
 const HOUR_MS = 3_600_000;
 const TRAFFIC_ROW_LIMIT = 1000;
+
+const RETRY_DELAYS_MS = [60_000, 180_000];
 
 // 窓の始端が 7 日より前だと窓全体が 10 単位のサンプル推定に落ちるので、1 時間縮めて崖を踏まない
 const LEADING_INDICATOR_WINDOW_HOURS = 7 * 24 - 1;
@@ -181,16 +184,34 @@ export async function leadingIndicatorReport(
   monthlyPicks: MonthlyPickPage[],
   now: Date,
   fetchImpl: typeof fetch = fetch,
+  wait: (ms: number) => Promise<unknown> = sleep,
 ): Promise<string> {
   const window = leadingIndicatorWindow(now);
   const fetchTraffic = () =>
     fetchJapanPageTraffic(credentials, window.from, window.to, fetchImpl);
-  let traffic: PageTraffic[];
-  try {
-    traffic = await fetchTraffic();
-  } catch {
-    traffic = await fetchTraffic();
+  let traffic: PageTraffic[] | undefined;
+  let lastError: unknown;
+  for (const delay of [0, ...RETRY_DELAYS_MS]) {
+    if (delay > 0) {
+      await wait(delay);
+    }
+
+    try {
+      traffic = await fetchTraffic();
+    } catch (error) {
+      lastError = error;
+      continue;
+    }
+
+    if (!isSampled(traffic)) {
+      break;
+    }
   }
+
+  if (!traffic) {
+    throw lastError;
+  }
+
   return formatLeadingIndicator(traffic, monthlyPicks, window);
 }
 
