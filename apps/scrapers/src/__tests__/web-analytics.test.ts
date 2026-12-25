@@ -1,4 +1,4 @@
-import {describe, expect, it, vi} from 'vitest';
+import {beforeEach, describe, expect, it, vi} from 'vitest';
 import {
   fetchJapanPageTraffic,
   formatLeadingIndicator,
@@ -370,8 +370,13 @@ describe('fetchJapanPageTraffic', () => {
 
 describe('leadingIndicatorReport', () => {
   const now = new Date('2026-09-22T09:00:00.000Z');
+  const wait = vi.fn(async () => {});
 
-  it('空応答なら 1 回だけやり直す', async () => {
+  beforeEach(() => {
+    wait.mockClear();
+  });
+
+  it('空応答なら待ってやり直す', async () => {
     const fetchImpl = vi
       .fn()
       .mockResolvedValueOnce(trafficResponse([]))
@@ -384,19 +389,82 @@ describe('leadingIndicatorReport', () => {
       [],
       now,
       fetchImpl,
+      wait,
     );
 
     expect(report).toContain('全体: PV 3 / 訪問 1');
     expect(fetchImpl).toHaveBeenCalledTimes(2);
+    expect(wait).toHaveBeenCalledTimes(1);
   });
 
-  it('2 回とも空応答なら例外にする', async () => {
+  it('3 回とも空応答なら例外にする', async () => {
     const fetchImpl = vi.fn(async () => trafficResponse([]));
 
     await expect(
-      leadingIndicatorReport(credentials, [], now, fetchImpl),
+      leadingIndicatorReport(credentials, [], now, fetchImpl, wait),
     ).rejects.toThrow('空応答');
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
+  it('サンプル推定なら待ってやり直し、正しい値に戻ればそれを使う', async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(
+        trafficResponse([{path: '/', pageviews: 40, visits: 20}]),
+      )
+      .mockResolvedValueOnce(
+        trafficResponse([{path: '/', pageviews: 35, visits: 23}]),
+      );
+
+    const report = await leadingIndicatorReport(
+      credentials,
+      [],
+      now,
+      fetchImpl,
+      wait,
+    );
+
+    expect(report).toContain('全体: PV 35 / 訪問 23');
+    expect(report).not.toContain('サンプル推定');
     expect(fetchImpl).toHaveBeenCalledTimes(2);
+  });
+
+  it('サンプル推定のままなら最後の値に注記を付けて返す', async () => {
+    const fetchImpl = vi.fn(async () =>
+      trafficResponse([{path: '/', pageviews: 40, visits: 20}]),
+    );
+
+    const report = await leadingIndicatorReport(
+      credentials,
+      [],
+      now,
+      fetchImpl,
+      wait,
+    );
+
+    expect(report).toContain('全体: PV 40 / 訪問 20');
+    expect(report).toContain('サンプル推定');
+    expect(fetchImpl).toHaveBeenCalledTimes(3);
+  });
+
+  it('サンプル推定の後に空応答なら、サンプル推定の値を返す', async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(
+        trafficResponse([{path: '/', pageviews: 40, visits: 20}]),
+      )
+      .mockImplementation(async () => trafficResponse([]));
+
+    const report = await leadingIndicatorReport(
+      credentials,
+      [],
+      now,
+      fetchImpl,
+      wait,
+    );
+
+    expect(report).toContain('全体: PV 40 / 訪問 20');
+    expect(report).toContain('サンプル推定');
   });
 });
 
