@@ -45,6 +45,26 @@ describe('robots.txt', () => {
     );
   });
 
+  it('OG 画像を大量に取りに来るクローラーには OG 画像を除外し、全体の除外も引き継ぐ', async () => {
+    const body = await robotsBody();
+    const [, rest] = body.split('User-agent: AhrefsBot\n', 2);
+    const group = rest.split('\n\n', 1)[0];
+
+    expect(group).toContain('User-agent: ExaSearchBot-Images');
+    expect(group).toContain('Disallow: /og/');
+    expect(group).toContain('Disallow: /quiz/poster.png');
+    for (const path of ['/admin', '/search', '/connect', '/__manifest']) {
+      expect(group).toContain(`Disallow: ${path}\n`);
+    }
+  });
+
+  it('すべてのクローラー向けの群では OG 画像を除外しない', async () => {
+    const body = await robotsBody();
+    const [, rest] = body.split('User-agent: *', 2);
+
+    expect(rest.split('\n\n', 1)[0]).not.toContain('/og/');
+  });
+
   it('プレーンテキストとして返す', () => {
     expect(loader().headers.get('content-type')).toContain('text/plain');
   });
