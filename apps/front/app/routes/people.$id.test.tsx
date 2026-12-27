@@ -192,6 +192,15 @@ describe('PersonPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('人物名の見出しは中黒の後で折り返し、語の途中で切らない', () => {
+    renderPage();
+
+    expect(screen.getByRole('heading', {name: '黒澤明', level: 1})).toHaveClass(
+      'break-keep',
+      'wrap-anywhere',
+    );
+  });
+
   it('参加作品を映画ページへリンクする', () => {
     renderPage();
 

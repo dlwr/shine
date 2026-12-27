@@ -297,7 +297,7 @@ export default function PersonPage({loaderData}: Route.ComponentProps) {
             className="w-24 shrink-0 md:w-32"
           />
           <div>
-            <h1 className="mb-2 font-display text-2xl font-bold md:text-3xl">
+            <h1 className="mb-2 font-display text-2xl font-bold break-keep wrap-anywhere md:text-3xl">
               {person.name}
             </h1>
             <p className="font-label text-xs text-ink-muted">
