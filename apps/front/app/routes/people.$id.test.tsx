@@ -367,6 +367,18 @@ describe('PersonPage', () => {
     ).toBeInTheDocument();
   });
 
+  it('個人賞の通算成績の行は空白・括弧の前で折り返し、部門名の途中で切らない', () => {
+    renderPage();
+
+    expect(
+      screen.getByText(
+        (_, element) =>
+          element?.tagName === 'P' &&
+          element.textContent === '日本アカデミー賞 監督賞 1受賞 / 2ノミネート',
+      ),
+    ).toHaveClass('break-keep', 'wrap-anywhere');
+  });
+
   it('個人賞の通算成績は上位 3 部門まで出し、残りは畳む', () => {
     const categories = ['監督賞', '脚本賞', '撮影賞', '編集賞'];
     renderPage({

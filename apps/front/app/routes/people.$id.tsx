@@ -111,7 +111,7 @@ const JOB_LABELS: Record<string, string> = {
 
 function PersonalRecordLine({record}: {record: PersonalAwardRecord}) {
   return (
-    <p className="mt-1 font-label text-xs text-ink-muted">
+    <p className="mt-1 font-label text-xs text-ink-muted break-keep wrap-anywhere">
       {record.slug ? (
         <a href={`/awards/${record.slug}`} className="text-ink-muted">
           {record.organization} {record.category}
