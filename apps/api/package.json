@@ -7,7 +7,7 @@
     "build": "wrangler deploy --dry-run"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "^2.4.0",
+    "@modelcontextprotocol/server": "^2.6.0",
     "@shine/availability": "workspace:*",
     "@shine/database": "workspace:*",
     "@shine/tmdb": "workspace:*",
