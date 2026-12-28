@@ -118,7 +118,7 @@ export default function AwardDetailPage({loaderData}: Route.ComponentProps) {
           </a>
         </nav>
 
-        <h1 className="font-display font-bold text-2xl md:text-3xl mb-2">
+        <h1 className="font-display font-bold text-2xl md:text-3xl mb-2 break-keep wrap-anywhere">
           {heading}
         </h1>
         <p className="font-label text-xs text-ink-muted mb-4">

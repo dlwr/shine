@@ -862,6 +862,17 @@ describe('Person award page', () => {
     );
   });
 
+  it('賞の名前の見出しは空白で折り返し、部門名の途中で切らない', () => {
+    renderPersonAward();
+
+    expect(
+      screen.getByRole('heading', {
+        name: '日本アカデミー賞 最優秀監督賞',
+        level: 1,
+      }),
+    ).toHaveClass('break-keep', 'wrap-anywhere');
+  });
+
   it('受賞者の対象作の配信状況の確認日を出す', () => {
     const [latest, ...rest] = mockPersonAward.years;
     const [winner, ...others] = latest.nominees;
