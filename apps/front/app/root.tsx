@@ -21,6 +21,7 @@ import {resolveEnvironment} from '@/lib/api';
 import {SITE_URL} from '@/lib/meta';
 import {fetchMonthlyPick} from '@/lib/monthly-pick';
 import {MonthlyBand} from '@/components/editorial/monthly-band';
+import {ErrorPage} from '@/components/editorial/error-page';
 
 function hasMonthlyBand(pathname: string): boolean {
   return pathname !== '/' && !pathname.startsWith('/admin');
@@ -124,30 +125,16 @@ export default function App() {
 }
 
 export function ErrorBoundary({error}: Route.ErrorBoundaryProps) {
-  let message = 'Oops!';
-  let details = 'An unexpected error occurred.';
-  let stack: string | undefined;
-
-  if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? '404' : 'Error';
-    details =
-      error.status === 404
-        ? 'The requested page could not be found.'
-        : error.statusText || details;
-  } else if (error && error instanceof Error && import.meta.env.DEV) {
-    details = error.message;
-    stack = error.stack;
-  }
+  const rootData = useRouteLoaderData<typeof loader>('root');
+  const status = isRouteErrorResponse(error) ? error.status : undefined;
+  const stack =
+    error instanceof Error && import.meta.env.DEV ? error.stack : undefined;
 
   return (
-    <main className="pt-16 p-4 container mx-auto">
-      <h1>{message}</h1>
-      <p>{details}</p>
-      {stack && (
-        <pre className="w-full p-4 overflow-x-auto">
-          <code>{stack}</code>
-        </pre>
-      )}
-    </main>
+    <ErrorPage
+      status={status}
+      locale={rootData?.locale ?? DEFAULT_LOCALE}
+      stack={stack}
+    />
   );
 }
