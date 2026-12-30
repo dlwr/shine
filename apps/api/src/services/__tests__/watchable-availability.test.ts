@@ -53,4 +53,51 @@ describe('loadMovieAvailabilityByMovie', () => {
       watchable: [{source: 'discas', detail: 'Matched', checkedAt: 1000}],
     });
   });
+  it('uses the latest result of each source and keeps an error only when nothing else exists', async () => {
+    await database.insert(movieAvailabilityChecks).values([
+      {
+        movieUid: 'movie-a',
+        source: 'tmdb',
+        status: 'ok',
+        detail: 'Netflix',
+        checkedAt: 1000,
+      },
+      {movieUid: 'movie-a', source: 'tmdb', status: 'ng', checkedAt: 3000},
+      {movieUid: 'movie-a', source: 'tmdb', status: 'error', checkedAt: 4000},
+      {
+        movieUid: 'movie-a',
+        source: 'unext',
+        status: 'error',
+        detail: 'timeout',
+        checkedAt: 1000,
+      },
+      {
+        movieUid: 'movie-a',
+        source: 'unext',
+        status: 'error',
+        detail: 'HTTP 500',
+        checkedAt: 2000,
+      },
+      {movieUid: 'movie-a', source: 'discas', status: 'ng', checkedAt: 1000},
+      {
+        movieUid: 'movie-a',
+        source: 'discas',
+        status: 'ok',
+        detail: 'Matched',
+        checkedAt: 2000,
+      },
+    ]);
+
+    const result = await loadMovieAvailabilityByMovie(database, [
+      'movie-a',
+      'movie-missing',
+    ]);
+
+    expect(result.get('movie-a')).toEqual({
+      status: 'rental_only',
+      tmdbCheckedAt: 3000,
+      watchable: [{source: 'discas', detail: 'Matched', checkedAt: 2000}],
+    });
+    expect(result.has('movie-missing')).toBe(false);
+  });
 });

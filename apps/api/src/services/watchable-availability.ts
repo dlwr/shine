@@ -1,6 +1,7 @@
-import {inArray} from 'drizzle-orm';
+import {inArray, sql} from 'drizzle-orm';
 import {movieAvailabilityChecks} from '@shine/database/schema/movie-availability-checks';
-import {inChunks, type getDatabase} from '@shine/database';
+import {movies} from '@shine/database/schema/movies';
+import {inChunks, stringLiteral, type getDatabase} from '@shine/database';
 import type {
   JapanAvailabilityStatus,
   WatchableAvailability,
@@ -10,6 +11,17 @@ import {judgeJapanAvailability} from './japan-availability';
 type Database = ReturnType<typeof getDatabase>;
 
 const SOURCE_ORDER = ['tmdb', 'unext', 'discas', 'geo'];
+
+function latestCheckUid(source: string) {
+  const latest = (condition: ReturnType<typeof sql>) => sql`(
+    SELECT latest.uid FROM movie_availability_checks latest
+    WHERE latest.movie_uid = ${movies.uid}
+      AND latest.source = ${stringLiteral(source)}${condition}
+    ORDER BY latest.checked_at DESC
+    LIMIT 1
+  )`;
+  return sql`COALESCE(${latest(sql` AND latest.status <> 'error'`)}, ${latest(sql``)})`;
+}
 
 export type MovieAvailability = {
   status: JapanAvailabilityStatus;
@@ -34,9 +46,15 @@ export async function loadMovieAvailabilityByMovie(
         detail: movieAvailabilityChecks.detail,
         checkedAt: movieAvailabilityChecks.checkedAt,
       })
-      .from(movieAvailabilityChecks)
-      .where(inArray(movieAvailabilityChecks.movieUid, chunk))
-      .orderBy(movieAvailabilityChecks.checkedAt),
+      .from(movies)
+      .innerJoin(
+        movieAvailabilityChecks,
+        sql`${movieAvailabilityChecks.uid} IN (${sql.join(
+          SOURCE_ORDER.map(source => latestCheckUid(source)),
+          sql`, `,
+        )})`,
+      )
+      .where(inArray(movies.uid, chunk)),
   );
 
   type Row = (typeof rows)[number];
@@ -44,11 +62,6 @@ export async function loadMovieAvailabilityByMovie(
   for (const row of rows) {
     const latestBySource =
       latestByMovie.get(row.movieUid) ?? new Map<string, Row>();
-    const previous = latestBySource.get(row.source);
-    if (previous && row.status === 'error' && previous.status !== 'error') {
-      continue;
-    }
-
     latestBySource.set(row.source, row);
     latestByMovie.set(row.movieUid, latestBySource);
   }
